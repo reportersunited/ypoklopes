@@ -1,0 +1,65 @@
+# Builds the site and publishes it on GitHub Pages on every change to main.
+#
+# Before the domain switch:  the site is at https://<organisation>.github.io/<repo>/ for testing,
+#                            with relative links and hidden from search engines.
+# After the domain switch:   set the repository variable CUSTOM_DOMAIN = ypoklopes.gr
+#                            (Settings → Secrets and variables → Actions → Variables) and the
+#                            custom domain in Settings → Pages.
+name: Publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build
+        env:
+          CUSTOM_DOMAIN: ${{ vars.CUSTOM_DOMAIN }}
+        run: |
+          if [ -n "$CUSTOM_DOMAIN" ]; then
+            npm run build
+          else
+            PUBLIC_STAGING=1 npm run build
+            node scripts/relativize.mjs dist test-site
+            rm -rf dist && mv test-site dist
+            printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
+          fi
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
