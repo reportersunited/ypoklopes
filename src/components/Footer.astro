@@ -202,7 +202,11 @@ const year = new Date().getFullYear();
       if (ready) return; // Brevo's own handler takes it from here
       e.preventDefault(); e.stopImmediatePropagation();
       load().then(() => form.requestSubmit()).catch(() => {
+        // The scripts could not load (often a privacy extension or network filter): say so, so it is not
+        // confused with a rejection by Brevo, which shows its own message in the same panel.
         const panel = document.getElementById('error-message');
+        const text = panel && panel.querySelector('.sib-form-message-panel__inner-text');
+        if (text) text.textContent = 'Η φόρμα δεν μπόρεσε να φορτώσει. Ίσως κάποιο πρόσθετο του φυλλομετρητή μπλοκάρει το Google reCAPTCHA. Δοκιμάστε ξανά ή από άλλο φυλλομετρητή.';
         if (panel) panel.classList.add('sib-form-message-panel--active');
       });
     });
