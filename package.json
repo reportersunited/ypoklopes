@@ -1,0 +1,23 @@
+{
+  "name": "ypoklopes-gr",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "build:artifact": "PUBLIC_PREVIEW=1 astro build && node scripts/relativize.mjs dist preview"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource/commissioner": "^5.3.1",
+    "@fontsource/literata": "^5.3.1",
+    "@fortawesome/free-brands-svg-icons": "^7.3.1",
+    "@fortawesome/free-solid-svg-icons": "^7.3.1",
+    "astro": "^5.18.2",
+    "three": "^0.187.0"
+  },
+  "type": "module",
+  "private": true
+}
