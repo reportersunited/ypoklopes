@@ -1,9 +1,13 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { hearings, hearingUrl, dateShort, iso } from '../../lib/data';
+import RoundTabs from '../../components/RoundTabs.astro';
+import Faces from '../../components/Faces.astro';
+import { hearings, hearingUrl, dateShort, iso, allPeople, keyFaces, ROUNDS, panel } from '../../lib/data';
 
 const all = await hearings();
-const rounds = (['Βʹ βαθμός', 'Αʹ βαθμός'] as const).map((r) => ({ round: r, items: all.filter((h) => h.data.round === r).reverse() }));
+const people = await allPeople();
+const rounds = ROUNDS.map((r) => ({ ...r, items: all.filter((h) => h.data.round === r.round).reverse(), faces: keyFaces(people, r.round) }));
+const count = (n: number) => n === 0 ? 'Καμία δικάσιμος ακόμα' : n === 1 ? '1 δικάσιμος' : `${n} δικάσιμοι`;
 ---
 <Base title="Σημειωματάριο δίκης" current="/dikasimoi/" description="Ρεπορτάζ και τεκμήρια για όσα έχουν συμβεί σε κάθε δικάσιμο της δίκης των υποκλοπών, στον πρώτο και στον δεύτερο βαθμό.">
   <div class="wrap">
@@ -11,9 +15,11 @@ const rounds = (['Βʹ βαθμός', 'Αʹ βαθμός'] as const).map((r) => 
       <h1 class="glitch">Σημειωματάριο δίκης</h1>
       <p>Το ypoklopes.gr θα αναρτά ρεπορτάζ και τεκμήρια για όσα έχουν συμβεί σε κάθε δικάσιμο, τόσο στον πρώτο όσο και στον δεύτερο βαθμό, αναδεικνύοντας κομβικές πτυχές από τις καταθέσεις των μαρτύρων, από την ανάγνωση κρίσιμων εγγράφων, καθώς και από τις αιτιάσεις της υποστήριξης κατηγορίας και της υπεράσπισης των κατηγορουμένων.</p>
     </header>
+    <RoundTabs notes={Object.fromEntries(rounds.map((r) => [r.key, `${r.key === 'b' ? 'Εφετείο' : 'Πλημμελειοδικείο'} · ${count(r.items.length)}`]))}>
     {rounds.map((r) => (
-      <section class="round">
-        <h2 class="lbl rh">{r.round}{r.round === 'Βʹ βαθμός' ? ' · Εφετείο' : ''}</h2>
+      <section {...panel(r.key)} class="round">
+        <Faces round={r.round} {...r.faces} />
+        <h2 class="lbl rh" lang="el">Δικάσιμοι · {r.court}</h2>
         {r.items.length === 0
           ? <p class="empty">Οι περιλήψεις του Εφετείου θα δημοσιεύονται εδώ από την πρώτη συνεδρίαση.</p>
           : <ol>{r.items.map((h) => (
@@ -27,6 +33,7 @@ const rounds = (['Βʹ βαθμός', 'Αʹ βαθμός'] as const).map((r) => 
             ))}</ol>}
       </section>
     ))}
+    </RoundTabs>
   </div>
 </Base>
 <style>

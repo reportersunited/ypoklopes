@@ -14,7 +14,7 @@ from next_hearing import extract as extract_next, yaml as next_yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, '..', 'src')
 
-GROUPS = {'μαρτυρ': 'witnesses', 'εισαγγελ': 'prosecution', 'θυματ': 'victims-lawyers',
+GROUPS = {'εδρα': 'bench', 'δικαστ': 'bench', 'προεδρ': 'bench', 'μαρτυρ': 'witnesses', 'εισαγγελ': 'prosecution', 'θυματ': 'victims-lawyers',
           'υπερασπισ': 'defence-lawyers', 'κατηγορουμεν': 'defendants'}
 MONTHS = ['ιανουαρ', 'φεβρουαρ', 'μαρτ', 'απριλ', 'μαι', 'ιουν', 'ιουλ', 'αυγουστ', 'σεπτεμβρ', 'οκτωβρ', 'νοεμβρ', 'δεκεμβρ']
 LATIN = dict(zip('αβγδεζηθικλμνξοπρσςτυφχψω', ['a', 'v', 'g', 'd', 'e', 'z', 'i', 'th', 'i', 'k', 'l', 'm', 'n', 'x', 'o', 'p', 'r', 's', 's', 't', 'y', 'f', 'ch', 'ps', 'o']))

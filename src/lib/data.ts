@@ -45,12 +45,14 @@ export async function allPeople(): Promise<PersonItem[]> {
       const known = list.find((p) => p.id === id || p.data.name === np.name);
       if (known) {
         if (np.testified && !known.data.testifiedIn.includes(h.id)) known.data.testifiedIn.push(h.id);
+        if (known.data.group === 'bench' && !known.data.rounds.includes(h.data.round)) known.data.rounds.push(h.data.round);
         continue;
       }
       list.push({
         id,
         data: {
           name: np.name, group: np.group, role: np.role, label: np.label, testified: [],
+          rounds: np.group === 'bench' ? [h.data.round] : [],
           testifiedIn: np.testified ? [h.id] : [], match: np.match ?? [surnameStem(np.name)],
         },
       });
@@ -67,6 +69,7 @@ export function peopleIn(h: Hearing, people: PersonItem[]): PersonItem[] {
 
 export const GROUPS: Record<Person['data']['group'], string> = {
   defendants: 'Κατηγορούμενοι',
+  bench: 'Δικαστική έδρα',
   prosecution: 'Εισαγγελία',
   'victims-lawyers': 'Συνήγοροι θυμάτων',
   'defence-lawyers': 'Συνήγοροι υπεράσπισης',
@@ -104,3 +107,19 @@ export async function upcoming(): Promise<Upcoming | null> {
   const n = latest?.data.next;
   return n ? { date: iso(n.date), time: n.time, place: n.place, note: n.note } : null;
 }
+
+/** The two rounds, appeal first. `key` is used in tab ids and URL hashes (#vathmos-b). */
+export const ROUNDS = [
+  { round: 'Βʹ βαθμός', key: 'b', court: 'Τριμελές Εφετείο Πλημμελημάτων Αθηνών' },
+  { round: 'Αʹ βαθμός', key: 'a', court: 'Μονομελές Πλημμελειοδικείο Αθηνών' },
+] as const;
+export type Round = (typeof ROUNDS)[number]['round'];
+
+/** Defendants are in both rounds; bench members in the rounds they sat in. */
+export const keyFaces = (people: PersonItem[], round: Round) => ({
+  defendants: people.filter((p) => p.data.group === 'defendants'),
+  bench: people.filter((p) => p.data.group === 'bench' && p.data.rounds.includes(round)),
+});
+
+/** Attributes for a round's tab panel inside <RoundTabs>. */
+export const panel = (key: 'a' | 'b') => ({ role: 'tabpanel', id: `panel-${key}`, 'aria-labelledby': `vathmos-${key}`, tabindex: '-1' });

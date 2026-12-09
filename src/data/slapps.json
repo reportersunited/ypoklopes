@@ -1,28 +1,6 @@
 [
-  {
-    "id": "dimitriadis-1",
-    "title": "Η πρώτη αγωγή Δημητριάδη",
-    "plaintiff": "Γρηγόρης Δημητριάδης",
-    "defendants": "Reporters United και δημοσιογράφοι του",
-    "received": "5 Αυγούστου 2022",
-    "court": "",
-    "claim": "",
-    "status": "",
-    "summary": "Την ίδια μέρα που ο πρώην Γενικός Γραμματέας του πρωθυπουργού παραιτήθηκε, το Reporters United έλαβε την αγωγή του για τις αποκαλύψεις για τις υποκλοπές.",
-    "documents": [],
-    "links": [{ "title": "Πώς η αγωγή Δημητριάδη μετατράπηκε σε δίκη του Predator Gate", "url": "https://theprodigalreporter.substack.com/p/predator-gate" }]
-  },
-  {
-    "id": "dimitriadis-2",
-    "title": "Η δεύτερη αγωγή Δημητριάδη",
-    "plaintiff": "Γρηγόρης Δημητριάδης",
-    "defendants": "ΕφΣυν και τρεις δημοσιογράφοι του Reporters United",
-    "received": "",
-    "court": "",
-    "claim": "",
-    "status": "",
-    "summary": "Η αγωγή στρέφεται κατά δημοσιεύματος στην ΕφΣυν που υπέγραψαν τρεις δημοσιογράφοι του Reporters United. Το ίδιο το Reporters United δεν είναι εναγόμενο.",
-    "documents": [],
-    "links": [{ "title": "«Αψεγάδιαστο δημοσίευμα»: Η εκδίκαση της δεύτερης αγωγής Δημητριάδη", "url": "https://theprodigalreporter.substack.com/p/slapp-agogi-dimitriadis-ypoklopes-2" }]
-  }
+  {"id": "doc-1", "type": "Αγωγή", "title": "Η πρώτη αγωγή Δημητριάδη", "date": "", "description": "Την ίδια μέρα που ο πρώην Γενικός Γραμματέας του πρωθυπουργού παραιτήθηκε, το Reporters United έλαβε την αγωγή του για τις αποκαλύψεις για τις υποκλοπές.", "documentcloud": "", "links": [{"title": "Πώς η αγωγή Δημητριάδη μετατράπηκε σε δίκη του Predator Gate", "url": "https://theprodigalreporter.substack.com/p/predator-gate"}]},
+  {"id": "doc-2", "type": "Αγωγή", "title": "Η δεύτερη αγωγή Δημητριάδη", "date": "", "description": "Η αγωγή στρέφεται κατά δημοσιεύματος στην ΕφΣυν που υπέγραψαν τρεις δημοσιογράφοι του Reporters United. Το ίδιο το Reporters United δεν είναι εναγόμενο.", "documentcloud": "", "links": [{"title": "«Αψεγάδιαστο δημοσίευμα»: Η εκδίκαση της δεύτερης αγωγής Δημητριάδη", "url": "https://theprodigalreporter.substack.com/p/slapp-agogi-dimitriadis-ypoklopes-2"}]},
+  {"id": "doc-3", "type": "", "title": "Έγγραφο 3", "date": "", "description": "", "documentcloud": "", "links": []},
+  {"id": "doc-4", "type": "", "title": "Έγγραφο 4", "date": "", "description": "", "documentcloud": "", "links": []}
 ]

@@ -28,7 +28,7 @@ const hearings = defineCollection({
     // People who appear for the first time in this hearing. They are added to the People page automatically.
     newPeople: z.array(z.object({
       name: z.string(),
-      group: z.enum(['defendants', 'prosecution', 'victims-lawyers', 'defence-lawyers', 'witnesses']),
+      group: z.enum(['defendants', 'bench', 'prosecution', 'victims-lawyers', 'defence-lawyers', 'witnesses']),
       role: z.string(),
       label: z.string().optional(),
       testified: z.boolean().default(false),
@@ -41,10 +41,12 @@ const people = defineCollection({
   loader: file('./src/data/people.json'),
   schema: z.object({
     name: z.string(),
-    group: z.enum(['defendants', 'prosecution', 'victims-lawyers', 'defence-lawyers', 'witnesses']),
+    group: z.enum(['defendants', 'bench', 'prosecution', 'victims-lawyers', 'defence-lawyers', 'witnesses']),
     role: z.string(),
     label: z.string().optional(),
     latin: z.string().optional(),
+    // Rounds this person belongs to (bench members). Others are placed by the hearings they appear in.
+    rounds: z.array(z.enum(['Αʹ βαθμός', 'Βʹ βαθμός'])).default([]),
     bio: z.string().optional(),       // longer profile; [words](https://…) links allowed
     short: z.string().optional(),
     avatar: z.string().optional(),
@@ -65,18 +67,16 @@ const documents = defineCollection({
   }),
 });
 
+// The SLAPP page: one entry per document, shown from DocumentCloud.
+// documentcloud: the document's address on documentcloud.org (any form: the www page or the embed link).
 const slapps = defineCollection({
   loader: file('./src/data/slapps.json'),
   schema: z.object({
+    type: z.string().default(''),          // Εξώδικο, Αγωγή, Απόφαση…
     title: z.string(),
-    plaintiff: z.string(),
-    defendants: z.string(),
-    received: z.string(),
-    court: z.string().default(''),
-    claim: z.string().default(''),
-    status: z.string().default(''),
-    summary: z.string().default(''),
-    documents: z.array(z.object({ title: z.string(), url: z.string().url() })).default([]),
+    date: z.string().default(''),
+    description: z.string().default(''),
+    documentcloud: z.string().default(''),
     links: z.array(z.object({ title: z.string(), url: z.string().url() })).default([]),
   }),
 });

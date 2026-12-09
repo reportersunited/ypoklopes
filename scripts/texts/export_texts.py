@@ -220,9 +220,8 @@ def docs_rows():
 
 def slapp_rows():
     f = 'data/slapps.json'
-    labs = [('title', 'Title'), ('plaintiff', 'Plaintiff (Ενάγων)'), ('defendants', 'Defendants (Εναγόμενοι)'),
-            ('received', 'Received (Παραλαβή)'), ('court', 'Court (Δικαστήριο)'), ('claim', 'Claim (Αξίωση)'),
-            ('status', 'Status (Κατάσταση)'), ('summary', 'Summary')]
+    labs = [('type', 'Type (Εξώδικο, Αγωγή, Απόφαση…)'), ('title', 'Title'), ('date', 'Date'),
+            ('description', 'Description'), ('documentcloud', 'DocumentCloud link')]
     r = []
     for i, d in enumerate(json.load(open(f'{ROOT}/{f}', encoding='utf-8'))):
         for fld, lab in labs:
@@ -344,7 +343,7 @@ def build():
         ('Hearing texts', 'HT', body, 'The full text of each hearing, one paragraph per row'),
         ('Podcast', 'PO', podcast_rows(), 'Episode titles, descriptions and credits'),
         ('Archive', 'AR', docs_rows(), 'DocumentCloud documents'),
-        ('SLAPP', 'SL', slapp_rows(), 'The lawsuits and their details'),
+        ('SLAPP', 'SL', slapp_rows(), 'The four SLAPP documents and their DocumentCloud links'),
     ]
     for name, prefix, rows, _ in tabs:
         sheet(wb, name, prefix, rows, manifest)

@@ -1,65 +1,91 @@
 ---
 import Base from '../layouts/Base.astro';
-import { hearings, hearingUrl, peopleIn, allPeople, linkify, GROUPS } from '../lib/data';
+import RoundTabs from '../components/RoundTabs.astro';
+import Faces from '../components/Faces.astro';
+import { hearings, hearingUrl, peopleIn, allPeople, linkify, GROUPS, ROUNDS, keyFaces, panel } from '../lib/data';
 import site from '../data/site.json';
 
 const all = await hearings();
 const people = await allPeople();
-const appearances = new Map(people.map((p) => [p.id, all.filter((h) => peopleIn(h, [p]).length)]));
-const groups = (Object.keys(GROUPS) as (keyof typeof GROUPS)[]).map((g) => ({ g, label: GROUPS[g], items: people.filter((p) => p.data.group === g) }));
 const byId = (id: string) => all.find((y) => y.id === id);
+// A person's element id is their plain id in the first tab they appear in (Βʹ, then Αʹ), and id--a etc. after that,
+// so links like /prosopa/#tal-dilian keep working and open the right tab.
+const seen = new Set<string>();
+const rounds = ROUNDS.map((r) => {
+  const hs = all.filter((h) => h.data.round === r.round);
+  const appearances = new Map(people.map((p) => [p.id, hs.filter((h) => peopleIn(h, [p]).length)]));
+  const faces = keyFaces(people, r.round);
+  const inRound = (p: (typeof people)[number]) =>
+    p.data.group === 'defendants' ? true : p.data.group === 'bench' ? p.data.rounds.includes(r.round) : (appearances.get(p.id)?.length ?? 0) > 0;
+  const groups = (Object.keys(GROUPS) as (keyof typeof GROUPS)[])
+    .map((g) => ({ g, label: GROUPS[g], items: people.filter((p) => p.data.group === g && inRound(p)) }))
+    .filter((x) => x.items.length > 0);
+  const ids = new Map(people.filter(inRound).map((p) => { const id = seen.has(p.id) ? `${p.id}--${r.key}` : p.id; seen.add(p.id); return [p.id, id]; }));
+  return { ...r, hs, appearances, faces, groups, ids, others: groups.some((x) => !['defendants', 'bench'].includes(x.g)) };
+});
 ---
-<Base title="Τα πρόσωπα της υπόθεσης" current="/prosopa/" description="Κατηγορούμενοι, υπεράσπιση, πολιτική αγωγή, θύματα και μάρτυρες της δίκης των υποκλοπών.">
+<Base title="Τα πρόσωπα της υπόθεσης" current="/prosopa/" description="Κατηγορούμενοι, δικαστική έδρα, υπεράσπιση, πολιτική αγωγή, θύματα και μάρτυρες της δίκης των υποκλοπών.">
   <div class="wrap">
     <header class="page-head">
       <h1 class="glitch">Τα πρόσωπα της υπόθεσης</h1>
       <p>Το ypoklopes.gr θα παρέχει βασικές πληροφορίες για τους κύριους παράγοντες της δίκης (την υπεράσπιση και τους κατηγορουμένους, την πολιτική αγωγή και τα θύματα των παρακολουθήσεων, τους μάρτυρες), αλλά και για δημόσια πρόσωπα που, ως επιχειρηματίες ή δημόσιοι αξιωματούχοι, ενεπλάκησαν στην υπόθεση των υποκλοπών, ακόμα κι αν δεν είναι κατηγορούμενοι.</p>
     </header>
-    {groups.map((x) => (
-      <section class="grp" id={x.g}>
-        <h2 class="lbl gh">{x.label}{x.g === 'defendants' && ' · καταδικάστηκαν πρωτόδικα, εκκρεμεί η έφεση, ισχύει το τεκμήριο αθωότητας'}</h2>
-        {x.g === 'defendants' && (
-          <aside class="charges">
-            <h3>Τα αδικήματα</h3>
-            <p>{site.charges}</p>
-          </aside>
-        )}
-        <ul>
-          {x.items.map((p) => {
-            const hs = appearances.get(p.id) ?? [];
-            return (
-              <li id={p.id}>
-                <details open={p.data.bio ? true : undefined}>
-                  <summary>
-                    <b>{p.data.name}{p.data.latin && <span class="lat">{p.data.latin}</span>}</b>
-                    <span class="role">{p.data.bio ? '' : p.data.role}</span>
-                    <span class="cnt">{hs.length}</span>
-                  </summary>
-                  <div class="body">
-                    {p.data.bio && <p class="bio" set:html={linkify(p.data.bio)} />}
-                    {(() => {
-                      const list = (
-                        <>
-                          {p.data.testifiedIn.length > 0 && <p class="lbl">Κατέθεσε στις δικασίμους {p.data.testifiedIn.map((id, i) => { const h = byId(id)!; return <>{i > 0 && ', '}<a href={hearingUrl(h)}>{h.data.round === 'Βʹ βαθμός' ? 'Εφετείο ' : ''}#{h.data.number}</a></>; })}</p>}
-                          <ol>{hs.map((h) => <li><a href={hearingUrl(h)}><span>{h.data.round === 'Βʹ βαθμός' ? `Ε${h.data.number}` : h.data.number}</span>{h.data.title}</a></li>)}</ol>
-                        </>
-                      );
-                      return p.data.bio
-                        ? hs.length > 0 && <details class="hs"><summary class="lbl">Στο Σημειωματάριο · {hs.length} δικάσιμοι</summary>{list}</details>
-                        : list;
-                    })()}
-                  </div>
-                </details>
-              </li>
-            );
-          })}
-        </ul>
+    <RoundTabs>
+    {rounds.map((r) => (
+      <section {...panel(r.key)}>
+        <Faces round={r.round} {...r.faces} link={(p) => `#${r.ids.get(p.id)}`} />
+        {r.groups.map((x) => (
+          <section class="grp" id={`${x.g}-${r.key}`}>
+            <h2 class="lbl gh">{x.label}{x.g === 'defendants' && (r.key === 'b' ? ' · καταδικάστηκαν πρωτόδικα, εκκρεμεί η έφεση, ισχύει το τεκμήριο αθωότητας' : ' · ισχύει το τεκμήριο αθωότητας')}</h2>
+            {x.g === 'defendants' && (
+              <aside class="charges">
+                <h3>Τα αδικήματα</h3>
+                <p>{site.charges}</p>
+              </aside>
+            )}
+            <ul>
+              {x.items.map((p) => {
+                const hs = r.appearances.get(p.id) ?? [];
+                const testified = p.data.testifiedIn.filter((id) => byId(id)?.data.round === r.round);
+                return (
+                  <li id={r.ids.get(p.id)}>
+                    <details open={p.data.bio ? true : undefined}>
+                      <summary>
+                        <b>{p.data.name}{p.data.latin && <span class="lat">{p.data.latin}</span>}</b>
+                        <span class="role">{p.data.bio ? '' : p.data.role}</span>
+                        <span class="cnt">{hs.length || ''}</span>
+                      </summary>
+                      <div class="body">
+                        {p.data.bio && <p class="bio" set:html={linkify(p.data.bio)} />}
+                        {(() => {
+                          const list = (
+                            <>
+                              {testified.length > 0 && <p class="lbl">Κατέθεσε στις δικασίμους {testified.map((id, i) => { const h = byId(id)!; return <>{i > 0 && ', '}<a href={hearingUrl(h)}>#{h.data.number}</a></>; })}</p>}
+                              <ol>{hs.map((h) => <li><a href={hearingUrl(h)}><span>{h.data.number}</span>{h.data.title}</a></li>)}</ol>
+                            </>
+                          );
+                          return p.data.bio
+                            ? hs.length > 0 && <details class="hs"><summary class="lbl">Στο Σημειωματάριο · {hs.length} δικάσιμοι</summary>{list}</details>
+                            : list;
+                        })()}
+                      </div>
+                    </details>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+        {!r.others && <p class="empty later">Οι συνήγοροι και οι μάρτυρες του δεύτερου βαθμού θα προστίθενται εδώ μετά από κάθε δικάσιμο.</p>}
       </section>
     ))}
+    </RoundTabs>
   </div>
 </Base>
 <style>
   .grp { padding-bottom: 64px }
+  .empty { color: var(--mute); margin: 8px 0 0 }
+  .later { padding-bottom: 72px }
   .gh { margin: 0 0 8px; font-weight: 400; letter-spacing: 0 }
   ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line) }
   li[id] { border-bottom: 1px solid var(--line); scroll-margin-top: 96px }
@@ -85,6 +111,7 @@ const byId = (id: string) => all.find((y) => y.id === id);
   @media (min-width: 701px) { .body { padding-left: 280px } }
   .body .lbl a { color: var(--red) }
   ol { list-style: none; margin: 0; padding: 0 }
+  ul:empty { display: none }
   ol a { display: flex; gap: 14px; padding: 5px 0; font-size: 15px; line-height: 1.4 }
   ol span { flex: none; width: 30px; color: var(--red); font: 400 12.5px/1.9 var(--sans) }
   @media (max-width: 700px) { summary { grid-template-columns: minmax(0, 1fr) 32px; gap: 4px 12px } .role { grid-row: 2; grid-column: 1 } .cnt { grid-row: 1; grid-column: 2 } }

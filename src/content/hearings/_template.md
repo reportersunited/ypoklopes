@@ -33,7 +33,7 @@ next:
 newPeople: []
 # newPeople:
 #   - name: "Μαρία Παπαδοπούλου"
-#     group: witnesses          # witnesses, prosecution, victims-lawyers, defence-lawyers, defendants
+#     group: witnesses          # witnesses, bench (Δικαστική έδρα), prosecution, victims-lawyers, defence-lawyers, defendants
 #     role: "Μάρτυρας κατηγορίας· πρώην στέλεχος της ΕΥΠ."
 #     testified: true           # true αν κατέθεσε σε αυτή τη δικάσιμο
 #   - name: "Γιώργος Νικολάου"

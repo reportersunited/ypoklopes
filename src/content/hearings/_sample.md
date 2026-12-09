@@ -34,7 +34,7 @@ next:
 # Μόνο όσοι εμφανίζονται για πρώτη φορά. Όσοι υπάρχουν ήδη συνδέονται αυτόματα από το επώνυμό τους.
 newPeople:
   - name: "Ανδρέας Κωνσταντίνου"
-    group: witnesses                        # witnesses, prosecution, victims-lawyers, defence-lawyers, defendants
+    group: witnesses                        # witnesses, bench (Δικαστική έδρα), prosecution, victims-lawyers, defence-lawyers, defendants
     role: "Πρώην στέλεχος εταιρείας κυβερνοασφάλειας· μάρτυρας κατηγορίας."
     testified: true                         # κατέθεσε σε αυτή τη δικάσιμο
   - name: "Δήμητρα Ρήγα"
