@@ -1,5 +1,5 @@
 {
-  "title": "ypoklopes.gr",
+  "title": "Η δίκη των υποκλοπών",
   "description": "Η ιστοσελίδα του Reporters United για τη δίκη των υποκλοπών: ρεπορτάζ από κάθε δικάσιμο, έγγραφα, τα πρόσωπα της υπόθεσης και οι αγωγές SLAPP.",
   "currentRound": "Βʹ βαθμός",
   "next": {
@@ -18,10 +18,7 @@
   "support": "https://www.reportersunited.gr/ypostirixi/",
   "investigation": "https://www.reportersunited.gr/tag/ypoklopes/",
   "newsletter": {
-    "provider": "Brevo",
-    "action": "https://c39e061c.sibforms.com/serve/MUIFAJ-Tskdb4GDstXrHj1YIahxVDpLOY1scrxsK33Cr9W-HD3LrutZC93eJWFWH4AFTOtfsHYKZS8vXQwl-HfWENDWCt4Bq-kB7eNq4_H3u7-_E9BrKIDUz2BQTf-p1_NQtuqsKcUoBuJY7IfJdb_R1ruJCdys-E4wiJuLAt57cYMyv3KqODCaGuBfP5z_Yu6nYxeHBftYaONlA",
-    "recaptchaSiteKey": "6Lcfl2ktAAAAAIjDD3i4mib53SIWTapim42H-LYs",
-    "locale": "en"
+    "url": "https://c39e061c.sibforms.com/serve/MUIFAJ-Tskdb4GDstXrHj1YIahxVDpLOY1scrxsK33Cr9W-HD3LrutZC93eJWFWH4AFTOtfsHYKZS8vXQwl-HfWENDWCt4Bq-kB7eNq4_H3u7-_E9BrKIDUz2BQTf-p1_NQtuqsKcUoBuJY7IfJdb_R1ruJCdys-E4wiJuLAt57cYMyv3KqODCaGuBfP5z_Yu6nYxeHBftYaONlA"
   },
   "social": [
     {
