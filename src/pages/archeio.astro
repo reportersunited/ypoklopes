@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { hearings, hearingUrl } from '../lib/data';
+
+const docs = await getCollection('documents');
+const all = await hearings();
+const r1 = (n: number) => all.find((x) => x.data.number === n && x.data.round === 'Αʹ βαθμός');
+---
+<Base title="Ανοιχτά χαρτιά" current="/archeio/" description="Δημόσια βάση δεδομένων με έγγραφα, τεκμήρια και ντοκουμέντα για τη δίκη και την υπόθεση των υποκλοπών.">
+  <div class="wrap">
+    <header class="page-head">
+      <h1 class="glitch">Ανοιχτά χαρτιά</h1>
+      <p>Το ypoklopes.gr θα διαθέτει μια δημόσια βάση δεδομένων με σημαντικά έγγραφα, τεκμήρια και ντοκουμέντα που αφορούν τόσο τη δίκη όσο και συνολικότερα την υπόθεση των υποκλοπών - ορισμένα εκ των οποίων αδημοσίευτα ώς τώρα. Η βάση θα ανανεώνεται συνεχώς κατά την πρόοδο της δίκης.</p>
+    </header>
+    <ul class="docs">
+      {docs.map((d) => (
+        <li>
+          <p class="lbl">{d.data.type} · {d.data.date}</p>
+          <h2><a href={d.data.url}>{d.data.title} <span aria-hidden="true">↗</span></a></h2>
+          {d.data.description && <p class="desc">{d.data.description}</p>}
+          {d.data.hearings.length > 0 && <p class="lbl">Δικάσιμοι {d.data.hearings.map((n, i) => { const h = r1(n); return <>{i > 0 && ', '}{h ? <a href={hearingUrl(h)}>#{n}</a> : `#${n}`}</>; })}</p>}
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>
+<style>
+  .docs { list-style: none; margin: 0 0 96px; padding: 0; border-top: 1px solid var(--line) }
+  .docs li { padding: 28px 0; border-bottom: 1px solid var(--line) }
+  .docs .lbl { margin: 0 0 6px }
+  .docs .lbl a { color: var(--red) }
+  h2 { font-size: 24px; margin: 0 0 8px }
+  h2 span { color: var(--mute); font-weight: 400 }
+  .desc { max-width: 62ch; color: var(--mute); margin: 0 0 8px }
+</style>

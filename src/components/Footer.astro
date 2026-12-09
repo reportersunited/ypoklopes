@@ -1,0 +1,213 @@
+---
+// Site footer: support call, newsletter (Brevo), social links, small print.
+import site from '../data/site.json';
+import Logo from './Logo.astro';
+const nl = site.newsletter;
+// Social icons: Font Awesome Free (CC BY 4.0, https://fontawesome.com/license/free), inlined as SVG at build time.
+import { faInstagram, faFacebookF, faTiktok, faLinkedinIn, faXTwitter, faSpotify } from '@fortawesome/free-brands-svg-icons';
+import { faGlobe } from '@fortawesome/free-solid-svg-icons';
+const ICONS: Record<string, any> = { Instagram: faInstagram, Facebook: faFacebookF, TikTok: faTiktok, LinkedIn: faLinkedinIn, X: faXTwitter, Spotify: faSpotify };
+const svg = (name: string) => {
+  const [w, h, , , path] = (ICONS[name] ?? faGlobe).icon;
+  return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true" focusable="false"><path fill="currentColor" d="${Array.isArray(path) ? path.join(' ') : path}"/></svg>`;
+};
+const social = site.social.filter((s) => s.url);
+const nav = [
+  ['/dikasimoi/', 'Σημειωματάριο'], ['/prosopa/', 'Πρόσωπα'], ['/podcast/', 'Podcast'], ['/archeio/', 'Ανοιχτά χαρτιά'],
+  ['/slapp/', 'SLAPP'], ['/schetika/', 'Σχετικά'],
+];
+const year = new Date().getFullYear();
+---
+<footer class="foot">
+  <div class="fw top">
+    <section class="support">
+      <h2><span class="hl">Στήριξε</span> το Reporters United</h2>
+      <p>Είμαστε σε κάθε δικάσιμο χάρη στους αναγνώστες μας. Η ανεξάρτητη δημοσιογραφία κοστίζει· η σιωπή κοστίζει περισσότερο.</p>
+      <a class="sbtn" href={site.support}>Στήριξέ μας</a>
+    </section>
+
+    <!-- Newsletter: Brevo form. Structure and field names follow Brevo's embed code, so Brevo's script can submit it. -->
+    <section class="news" aria-labelledby="nl-h">
+      <h2 id="nl-h" class="prompt">Newsletter</h2>
+      <p>Εγγραφή στο newsletter του Reporters United.</p>
+      <div id="sib-form-container" class="sib-form-container">
+        <div id="error-message" class="sib-form-message-panel err" role="alert" aria-atomic="true">
+          <span class="sib-form-message-panel__inner-text">Η εγγραφή σας στο newsletter δεν ολοκληρώθηκε. Δοκιμάστε ξανά.</span>
+        </div>
+        <div id="success-message" class="sib-form-message-panel ok-msg" role="status" aria-atomic="true">
+          <span class="sib-form-message-panel__inner-text">Η εγγραφή σας στο newsletter ήταν επιτυχής!</span>
+        </div>
+        <div id="sib-container">
+          <form id="sib-form" method="POST" action={nl.action} data-type="subscription">
+            <div class="two">
+              <div class="sib-input sib-form-block">
+                <div class="form__entry entry_block">
+                  <div class="form__label-row"><div class="entry__field">
+                    <label class="sr" for="FIRSTNAME">Όνομα</label>
+                    <input class="input" maxlength="200" type="text" id="FIRSTNAME" name="FIRSTNAME" autocomplete="given-name" placeholder="Όνομα" data-required="true" required />
+                  </div></div>
+                  <div class="entry__error entry__error--primary"></div>
+                </div>
+              </div>
+              <div class="sib-input sib-form-block">
+                <div class="form__entry entry_block">
+                  <div class="form__label-row"><div class="entry__field">
+                    <label class="sr" for="LASTNAME">Επώνυμο</label>
+                    <input class="input" maxlength="200" type="text" id="LASTNAME" name="LASTNAME" autocomplete="family-name" placeholder="Επώνυμο" data-required="true" required />
+                  </div></div>
+                  <div class="entry__error entry__error--primary"></div>
+                </div>
+              </div>
+            </div>
+            <div class="sib-input sib-form-block">
+              <div class="form__entry entry_block">
+                <div class="form__label-row"><div class="entry__field">
+                  <label class="sr" for="EMAIL">Email</label>
+                  <input class="input" type="email" id="EMAIL" name="EMAIL" autocomplete="email" inputmode="email" value="" placeholder="Email" data-required="true" required />
+                </div></div>
+                <div class="entry__error entry__error--primary"></div>
+              </div>
+            </div>
+            <div class="sib-checkbox-group sib-form-block">
+              <div class="form__entry entry_mcq">
+                <fieldset class="form__label-row langs">
+                  <legend>Γλώσσα newsletter</legend>
+                  <label class="chk"><input type="checkbox" name="LANG[]" data-value="Ελληνικά" value="Ελληνικά" /> <span>Ελληνικά</span></label>
+                  <label class="chk"><input type="checkbox" name="LANG[]" data-value="English" value="English" /> <span>English</span></label>
+                </fieldset>
+                <div class="entry__error entry__error--primary"></div>
+              </div>
+            </div>
+            <div class="g-recaptcha-v3" data-sitekey={nl.recaptchaSiteKey} style="display:none"></div>
+            <div class="sib-optin sib-form-block">
+              <div class="form__entry entry_mcq">
+                <div class="form__label-row">
+                  <label class="chk">
+                    <input type="checkbox" value="1" id="OPT_IN" name="OPT_IN" aria-describedby="optin-help" />
+                    <span>Συμφωνώ να λαμβάνω τα newsletters του Reporters United και αποδέχομαι τη δήλωση απορρήτου δεδομένων.</span>
+                  </label>
+                </div>
+                <div class="entry__error entry__error--primary"></div>
+                <p id="optin-help" class="help">Μπορείτε να καταργήσετε την εγγραφή σας ανά πάσα στιγμή από τον σύνδεσμο στο newsletter.</p>
+              </div>
+            </div>
+            <p class="help">Χρησιμοποιούμε την Brevo ως πλατφόρμα μάρκετινγκ. Με την υποβολή συμφωνείτε ότι τα στοιχεία σας θα μεταφερθούν στην Brevo για επεξεργασία σύμφωνα με την <a href="https://www.brevo.com/en/legal/privacypolicy/" rel="nofollow noopener">Πολιτική Απορρήτου</a> της. Η φόρμα προστατεύεται από το Google reCAPTCHA.</p>
+            <button class="sib-form-block__button sib-form-block__button-with-loader" form="sib-form" type="submit">
+              <svg class="icon clickable__icon progress-indicator__icon sib-hide-loader-icon" viewBox="0 0 512 512" aria-hidden="true"><path d="M460.116 373.846l-20.823-12.022c-5.541-3.199-7.54-10.159-4.663-15.874 30.137-59.886 28.343-131.652-5.386-189.946-33.641-58.394-94.896-95.833-161.827-99.676C261.028 55.961 256 50.751 256 44.352V20.309c0-6.904 5.808-12.337 12.703-11.982 83.556 4.306 160.163 50.864 202.11 123.677 42.063 72.696 44.079 162.316 6.031 236.832-3.14 6.148-10.75 8.461-16.728 5.01z" fill="currentColor"/></svg>
+              Εγγραφή
+            </button>
+            <input type="text" name="email_address_check" value="" class="input--hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <input type="hidden" name="locale" value={nl.locale} />
+          </form>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  {social.length > 0 && (
+    <div class="fw follow">
+      <h2 class="fh">Ακολούθησέ μας</h2>
+      <ul>{social.map((s) => <li><a href={s.url} rel="me noopener" aria-label={s.name} title={s.name} set:html={svg(s.name)} /></li>)}</ul>
+    </div>
+  )}
+
+  <div class="fw base">
+    <a class="fbrand" href="/" aria-label="ypoklopes.gr, Reporters United: αρχική σελίδα"><Logo /></a>
+    <nav aria-label="Υποσέλιδο">{nav.map(([href, label]) => <a href={href}>{label}</a>)}</nav>
+    <p>© {year} Reporters United · Ισχύει το τεκμήριο αθωότητας για όλους τους κατηγορουμένους.</p>
+  </div>
+</footer>
+
+<style>
+  .foot { position: relative; z-index: 3; background: #121212; color: #f2f2f0; border-top: 1px solid #2a2a2a; overflow: hidden }
+  .foot::before { content: ''; position: absolute; inset: 0; background: url(/grain.png); opacity: .22; mix-blend-mode: overlay; pointer-events: none }
+  .fw { position: relative; max-width: 1240px; margin: 0 auto; padding-inline: max(5vw, 20px) }
+  .top { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px 72px; padding-block: clamp(56px, 8vw, 104px) 48px }
+  h2 { font-size: clamp(30px, 3.6vw, 46px); line-height: 1.08; margin: 0 0 18px; color: #f2f2f0 }
+  .support p, .news > p { color: #c6c6c2; max-width: 44ch; margin: 0 0 24px }
+  .sbtn { display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; background: #f2f2f0; color: #131313; font-weight: 600; font-size: 17px; transition: background .2s, color .2s }
+  .sbtn:hover { background: var(--red); color: #fff }
+  .news { padding: 28px; background: #1a1a1a; border: 1px solid #2e2e2e }
+  .news h2 { font-size: 26px }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+  .sib-form-block { margin-bottom: 8px }
+  .input { width: 100%; min-height: 50px; padding: 0 16px; border: 1px solid #474747; background: #121212; color: #f2f2f0; font: 16px var(--sans); border-radius: 0 }
+  .input::placeholder { color: #8a8a85 }
+  .input:focus { outline: 2px solid var(--red); outline-offset: 1px }
+  .langs { border: 0; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: center }
+  .langs legend { float: left; margin-right: 8px; font-size: 14px; color: #a6a6a1 }
+  .chk { display: inline-flex; gap: 10px; align-items: flex-start; min-height: 36px; padding-top: 6px; font-size: 14px; color: #c6c6c2; cursor: pointer }
+  .chk input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--red); flex: none }
+  .help { margin: 4px 0 10px; font-size: 12.5px; line-height: 1.5; color: #8a8a85 }
+  .help a { text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: .18em }
+  button[type=submit] { display: inline-flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 24px; border: 0; background: var(--red); color: #fff; font: 600 16px var(--sans); cursor: pointer; margin-top: 6px }
+  button[type=submit]:hover { filter: brightness(1.1) }
+  button[type=submit] svg { width: 16px; height: 16px; display: none }
+  button[type=submit]:disabled svg { display: block; animation: spin 1s linear infinite }
+  @keyframes spin { to { transform: rotate(360deg) } }
+  .input--hidden { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0 }
+  .entry__error:empty { display: none }
+  .entry__error { margin-top: 4px; font-size: 13px; color: #ff8f85 }
+  .sib-form-message-panel { display: none; padding: 12px 14px; margin-bottom: 12px; font-size: 15px }
+  .sib-form-message-panel.sib-form-message-panel--active { display: block }
+  .err { background: #3a1512; color: #ffd6d1; border-left: 3px solid var(--red) }
+  .ok-msg { background: #14281c; color: #d4f5df; border-left: 3px solid #2e9b5a }
+  .loader-note { font-size: 13px; color: #a6a6a1; margin: 8px 0 0 }
+  .follow { padding-block: 8px 40px }
+  .fh { font-size: 15px; font-weight: 400; color: #a6a6a1; margin: 0 0 14px }
+  .follow ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px }
+  .follow a { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 1px solid #474747; border-radius: 50%; color: #f2f2f0; transition: background .2s, color .2s, border-color .2s }
+  .follow a :global(svg) { width: 19px; height: 19px }
+  .follow a:hover, .follow a:focus-visible { background: var(--red); color: #fff; border-color: var(--red) }
+  @media (max-width: 420px) { .follow ul { gap: 6px } .follow a { width: 42px; height: 42px } .follow a :global(svg) { width: 17px; height: 17px } }
+  .base { display: flex; justify-content: space-between; align-items: center; gap: 12px 32px; flex-wrap: wrap; padding-block: 24px 32px; border-top: 1px solid #2a2a2a; font-size: 13px; color: #8a8a85 }
+  .base nav { display: flex; flex-wrap: wrap; gap: 4px 20px }
+  .base nav a { min-height: 36px; display: inline-flex; align-items: center; color: #c6c6c2; font-size: 14px }
+  .base p { margin: 0 }
+  .fbrand { display: inline-grid; gap: 6px; justify-items: start; color: #fff }
+  .fbrand :global(.ru-logo) { width: 120px }
+  .fbrand span { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: #c6c6c2 }
+  .fbrand:hover, .fbrand:hover span { color: #fff }
+  @media (max-width: 820px) { .top { grid-template-columns: minmax(0, 1fr) } .news { padding: 22px } }
+  @media (max-width: 420px) { .two { grid-template-columns: minmax(0, 1fr); gap: 0 } }
+</style>
+<script define:vars={{ siteKey: nl.recaptchaSiteKey }}>
+  // Brevo's messages (from its embed code)
+  window.REQUIRED_CODE_ERROR_MESSAGE = 'Please choose a country code';
+  window.LOCALE = 'en';
+  window.EMAIL_INVALID_MESSAGE = window.SMS_INVALID_MESSAGE = 'Μη έγκυρες πληροφορίες. Ελέγξτε τη μορφή πεδίου και δοκιμάστε ξανά.';
+  window.REQUIRED_ERROR_MESSAGE = 'Αυτό το πεδίο δεν μπορεί να μείνει κενό.';
+  window.GENERIC_INVALID_MESSAGE = 'Μη έγκυρες πληροφορίες. Ελέγξτε τη μορφή πεδίου και δοκιμάστε ξανά.';
+  window.INVALID_NUMBER = 'Μη έγκυρες πληροφορίες. Ελέγξτε τη μορφή πεδίου και δοκιμάστε ξανά.';
+  window.INVALID_DATE = 'Please enter a valid date';
+  window.REQUIRED_MULTISELECT_MESSAGE = 'Please select at least 1 option';
+  window.translation = { common: { selectedList: '{quantity} list selected', selectedLists: '{quantity} lists selected', selectedOption: '{quantity} selected', selectedOptions: '{quantity} selected' } };
+  window.AUTOHIDE = false;
+
+  // Load Brevo's script and Google reCAPTCHA only when a reader starts using the form,
+  // so no third-party code runs for everyone else.
+  const form = document.getElementById('sib-form');
+  let loading = null, ready = false;
+  const add = (src) => new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.async = true; s.onload = ok; s.onerror = fail; document.body.appendChild(s); });
+  function load() {
+    if (!loading) loading = add('https://www.google.com/recaptcha/api.js?render=' + siteKey + '&hl=el')
+      .then(() => add('https://sibforms.com/forms/end-form/build/main.js'))
+      .then(() => { ready = true; })
+      .catch((e) => { loading = null; throw e; }); // allow a retry
+    return loading;
+  }
+  if (form) {
+    form.addEventListener('focusin', () => load().catch(() => {}), { once: true });
+    form.addEventListener('submit', (e) => {
+      if (ready) return; // Brevo's own handler takes it from here
+      e.preventDefault(); e.stopImmediatePropagation();
+      load().then(() => form.requestSubmit()).catch(() => {
+        const panel = document.getElementById('error-message');
+        if (panel) panel.classList.add('sib-form-message-panel--active');
+      });
+    });
+  }
+</script>
+<style is:global>
+  html.home .foot { scroll-snap-align: end }
+</style>

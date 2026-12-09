@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+const slapps = await getCollection('slapps');
+const field = (v: string) => v || '—';
+---
+<Base title="SLAPP κατά του Reporters United" current="/slapp/" description="Τα εξώδικα, οι αγωγές και οι δικαστικές αποφάσεις για την έρευνα του Reporters United στο σκάνδαλο των υποκλοπών.">
+  <div class="wrap">
+    <header class="page-head">
+      <h1 class="glitch">SLAPP κατά του Reporters United</h1>
+      <p>Στο πλαίσιο διαφάνειας και πλήρους ενημέρωσης του κοινού, στο ypoklopes.gr θα αναρτούμε όλα τα έγγραφα που αφορούν τις εξώδικες διαμαρτυρίες και τις αγωγές κατά του Reporters United για την έρευνά μας στο σκάνδαλο των υποκλοπών:</p>
+      <ul class="intro">
+        <li>τα εξώδικα από τον κ. Δημητριάδη και άλλα πρόσωπα της υπόθεσης (όπως τον Φέλιξ Μπίτζιο και την Krikel),</li>
+        <li>τα κείμενα των αγωγών του κ. Δημητριάδη σε βάρος μας (που έχουν χαρακτηριστεί SLAPP από κορυφαίες διεθνείς οργανώσεις) και</li>
+        <li>τις δικαστικές αποφάσεις που απέρριψαν κατ' ουσίαν τις αιτιάσεις του και δικαίωσαν τα ευρήματά μας για τις παρακολουθήσεις της ΕΥΠ και του Predator.</li>
+      </ul>
+    </header>
+    <ol class="cases">
+      {slapps.map((s) => (
+        <li id={s.id}>
+          <h2>{s.data.title}</h2>
+          {s.data.summary && <p class="sum">{s.data.summary}</p>}
+          <dl>
+            <dt>Ενάγων</dt><dd>{s.data.plaintiff}</dd>
+            <dt>Εναγόμενοι</dt><dd>{s.data.defendants}</dd>
+            <dt>Παραλαβή</dt><dd>{field(s.data.received)}</dd>
+            <dt>Δικαστήριο</dt><dd>{field(s.data.court)}</dd>
+            <dt>Αξίωση</dt><dd>{field(s.data.claim)}</dd>
+            <dt>Κατάσταση</dt><dd>{field(s.data.status)}</dd>
+          </dl>
+          {[...s.data.documents, ...s.data.links].map((d) => <p class="ln"><a href={d.url}>{d.title} ↗</a></p>)}
+        </li>
+      ))}
+    </ol>
+  </div>
+</Base>
+<style>
+  .page-head .intro { max-width: 58ch; margin: -4px 0 18px; padding-left: 1.2em; color: var(--mute); font-size: 19px }
+  .page-head .intro li { margin-bottom: 6px }
+  .cases { list-style: none; margin: 0 0 96px; padding: 0; border-top: 1px solid var(--line) }
+  .cases li { padding: 32px 0; border-bottom: 1px solid var(--line) }
+  h2 { font-size: 26px }
+  .sum { max-width: 62ch; font: 400 18px/1.65 var(--serif) }
+  dl { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 6px 20px; margin: 20px 0; font-size: 15px; max-width: 620px }
+  dt { color: var(--mute) }
+  dd { margin: 0 }
+  .ln { margin: 0 0 4px; font-size: 15px }
+  .ln a { border-bottom: 1px solid var(--line) }
+  .ln a:hover { border-color: var(--red) }
+</style>

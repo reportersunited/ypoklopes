@@ -1,0 +1,36 @@
+---
+// One thin tick per hearing, evenly spaced. Hover or focus a tick to see the hearing.
+import { hearingUrl, dateLong, type Hearing } from '../lib/data';
+interface Props { items: Hearing[] }
+const { items } = Astro.props;
+const mfmt = new Intl.DateTimeFormat('el-GR', { month: 'short', year: '2-digit', timeZone: 'Europe/Athens' });
+const firstOfMonth = new Set<number>();
+let prev = '';
+let lastLabel = -99;
+items.forEach((h, i) => { const l = mfmt.format(h.data.date); if (l !== prev && i - lastLabel >= 5) { firstOfMonth.add(i); lastLabel = i; } prev = l; });
+---
+<ol class="dk" aria-label="Οι δικάσιμοι του πρώτου βαθμού">
+  {items.map((h, i) => (
+    <li style={`--i:${i}`}>
+      <a href={hearingUrl(h)} aria-label={`Δικάσιμος ${h.data.number}: ${h.data.title}`}>
+        <span class="tip"><b>#{h.data.number} · {dateLong(h.data.date)}</b>{h.data.title}</span>
+      </a>
+      {firstOfMonth.has(i) && <span class="m" aria-hidden="true">{mfmt.format(h.data.date).replace('.', '')}</span>}
+    </li>
+  ))}
+</ol>
+<style>
+  .dk { list-style: none; margin: 0; padding: 0 0 28px; display: grid; grid-template-columns: repeat(var(--n, 38), minmax(0, 1fr)); max-width: 760px }
+  .dk li { position: relative; display: flex; justify-content: center }
+  .dk a { position: relative; display: block; width: 100%; height: 44px }
+  .dk a::before { content: ''; position: absolute; left: 50%; bottom: 0; width: 1.5px; height: 100%; background: currentColor; opacity: .55; transform-origin: bottom; transform: scaleY(0); transition: transform .5s cubic-bezier(.2,.7,.2,1) calc(var(--i) * 25ms), opacity .2s, background .2s }
+  :global(.on) .dk a::before { transform: scaleY(1) }
+  .dk a:hover::before, .dk a:focus-visible::before { opacity: 1; background: var(--red) }
+  .m { position: absolute; top: 52px; left: 50%; font: 400 10px var(--sans); text-transform: uppercase; letter-spacing: .08em; opacity: .6; white-space: nowrap }
+  .tip { position: absolute; bottom: 54px; left: 50%; transform: translateX(-50%); width: 240px; padding: 10px 12px; background: #f2f2ef; color: #111; font-size: 14px; line-height: 1.35; opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 3 }
+  .tip b { display: block; font-size: 12px; color: #6b6b68; margin-bottom: 3px; font-weight: 600 }
+  .dk a:hover .tip, .dk a:focus-visible .tip { opacity: 1 }
+  .dk li:nth-child(-n+6) .tip { left: 0; transform: none }
+  .dk li:nth-last-child(-n+6) .tip { left: auto; right: 0; transform: none }
+  @media (max-width: 600px) { .m { display: none } .dk li:first-child .m { display: block } }
+</style>

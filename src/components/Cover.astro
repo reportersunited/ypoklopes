@@ -1,0 +1,20 @@
+---
+// Square-ish grainy cover with a big number: used for podcast episodes and hearing pages.
+interface Props { no: number; label: string; tone?: 'red' | 'blue' | 'black'; wide?: boolean }
+const { no, label, tone = 'red', wide = false } = Astro.props;
+const bg = { red: 'var(--red)', blue: 'var(--blue)', black: '#1b1b1b' }[tone];
+---
+<div class:list={['cover', { wide }]} aria-hidden="true" style={`--bg:${bg}`}>
+  <span class="no">{String(no).padStart(2, '0')}</span>
+  <span class="cl">{label}</span>
+</div>
+<style>
+  .cover { position: relative; aspect-ratio: 1; background: var(--bg); color: #fff; overflow: hidden; box-shadow: 0 10px 30px rgb(0 0 0 / .12) }
+  .cover::after { content: ''; position: absolute; inset: 0; background: url(/grain.png); opacity: .3; mix-blend-mode: overlay; pointer-events: none }
+  .no { position: absolute; left: 18px; bottom: 6px; font-size: 128px; font-weight: 600; letter-spacing: -.05em; line-height: 1 }
+  .cl { position: absolute; left: 20px; top: 18px; font-size: 13px; font-weight: 600 }
+  .wide { aspect-ratio: 2 / 1 }
+  .wide .no { left: clamp(16px, 3vw, 28px); bottom: clamp(2px, 1vw, 10px); font-size: clamp(120px, 26vw, 220px) }
+  .wide .cl { left: clamp(18px, 3vw, 30px); top: clamp(16px, 2.6vw, 26px); font-size: 12.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em }
+  @media (max-width: 700px) { .cover:not(.wide) .no { font-size: 100px } .wide { aspect-ratio: 3 / 2 } }
+</style>

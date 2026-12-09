@@ -1,0 +1,126 @@
+---
+import '@fontsource/commissioner/greek-400.css';
+import '@fontsource/commissioner/latin-400.css';
+import '@fontsource/commissioner/greek-600.css';
+import '@fontsource/commissioner/latin-600.css';
+import '@fontsource/literata/greek-400.css';
+import '@fontsource/literata/latin-400.css';
+import '@fontsource/literata/greek-400-italic.css';
+import '@fontsource/literata/latin-400-italic.css';
+import '../styles/global.css';
+import site from '../data/site.json';
+import Footer from '../components/Footer.astro';
+import Logo from '../components/Logo.astro';
+import NextBadge from '../components/NextBadge.astro';
+
+interface Props { title?: string; description?: string; current?: string; home?: boolean }
+const { title, description = site.description, current = '', home = false } = Astro.props;
+const full = title ? `${title} · ${site.title}` : site.title;
+const nav = [
+  ['/dikasimoi/', 'Σημειωματάριο'],
+  ['/prosopa/', 'Πρόσωπα'],
+  ['/podcast/', 'Podcast'],
+  ['/archeio/', 'Ανοιχτά χαρτιά'],
+  ['/slapp/', 'SLAPP'],
+  ['/schetika/', 'Σχετικά'],
+];
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!DOCTYPE html>
+<html lang="el" class:list={{ home }}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{full}</title>
+  {import.meta.env.PUBLIC_PREVIEW === '1' && <meta name="claude:search" content="Preview of the ypoklopes.gr watchdog site for the Predator surveillance trial: dark scroll scenes with a 3D phone, hearing summaries, people, documents, SLAPP lawsuits and podcast." />}
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  {import.meta.env.PUBLIC_STAGING === '1' && <meta name="robots" content="noindex, nofollow" />}
+  <meta property="og:title" content={full} />
+  <meta property="og:description" content={description} />
+  <meta property="og:locale" content="el_GR" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <slot name="head" />
+</head>
+<body>
+  <a class="skip sr" href="#main">Μετάβαση στο περιεχόμενο</a>
+  <header class="mast">
+    <div class="mast-in">
+      <a class="brand" href="/" aria-label="ypoklopes.gr, Reporters United: αρχική σελίδα">
+        <Logo />
+      </a>
+      <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Μενού">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="menu" aria-label="Κύρια πλοήγηση">
+        {nav.map(([href, label]) => <a href={href} aria-current={current === href ? 'page' : undefined}>{label}</a>)}
+        <p class="menu-foot">Ένα παρατηρητήριο του Reporters United<br /><a href={site.support}>Στήριξέ μας</a></p>
+      </nav>
+    </div>
+  </header>
+  <main id="main"><slot /></main>
+  <Footer />
+  <NextBadge />
+  <style>
+    .skip:focus { position: fixed; z-index: 99; top: 8px; left: 8px; width: auto; height: auto; clip: auto; background: var(--red); color: #fff; padding: 10px 14px }
+    .mast { position: sticky; top: 0; z-index: 30; background: #121212; color: #f2f2f0; border-bottom: 1px solid #2a2a2a }
+    .mast-in { display: flex; align-items: center; justify-content: space-between; gap: 8px 28px; flex-wrap: wrap; min-height: 76px; padding-inline: max(3vw, 20px) }
+    .brand { display: inline-grid; justify-items: start; gap: 6px; padding-block: 10px; color: #fff }
+    .brand :global(.ru-logo) { width: 92px }
+    .brand span { font-size: 10.5px; font-weight: 400; letter-spacing: .14em; text-transform: uppercase; color: #c6c6c2; line-height: 1 }
+    .brand:hover { color: #fff } .brand:hover span { color: #fff }
+    nav { display: flex; gap: 0 22px; flex-wrap: wrap }
+    nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: #9b9b97 }
+    nav a:hover, nav a[aria-current] { color: #fff }
+    nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: 6px }
+    .burger, .menu-foot { display: none }
+    @media (max-width: 760px) {
+      .brand :global(.ru-logo) { width: 80px }
+      .mast-in { flex-wrap: nowrap }
+      .burger { position: relative; z-index: 41; display: grid; align-content: center; gap: 6px; width: 44px; height: 44px; margin-right: -10px; padding: 0 10px; background: none; border: 0; color: inherit; cursor: pointer }
+      .burger span { display: block; height: 2px; background: currentColor; transition: transform .3s, opacity .2s }
+      .burger[aria-expanded=true] span:nth-child(1) { transform: translateY(8px) rotate(45deg) }
+      .burger[aria-expanded=true] span:nth-child(2) { opacity: 0 }
+      .burger[aria-expanded=true] span:nth-child(3) { transform: translateY(-8px) rotate(-45deg) }
+      nav { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; flex-wrap: nowrap; overflow-y: auto; justify-content: center; gap: 4px; padding: 88px 28px 40px; background: #121212; color: #f2efe8; visibility: hidden; opacity: 0; transition: opacity .3s, visibility 0s .3s }
+      nav::before { content: ''; position: absolute; inset: 0; background: url(/grain.png); opacity: .25; mix-blend-mode: overlay; pointer-events: none }
+      nav::after { content: ''; position: absolute; left: 28px; top: 96px; width: 48px; height: 3px; background: var(--red) }
+      .mast.open nav { visibility: visible; opacity: 1; transition: opacity .3s }
+      nav a { position: relative; font-size: 34px; font-weight: 600; letter-spacing: -.02em; color: #f2efe8 !important; min-height: 56px; opacity: 0; transform: translateY(14px); transition: opacity .4s, transform .5s cubic-bezier(.2,.7,.2,1) }
+      .mast.open nav a { opacity: 1; transform: none }
+      .mast.open nav a:nth-child(2) { transition-delay: .04s } .mast.open nav a:nth-child(3) { transition-delay: .08s } .mast.open nav a:nth-child(4) { transition-delay: .12s } .mast.open nav a:nth-child(5) { transition-delay: .16s } .mast.open nav a:nth-child(6) { transition-delay: .2s }
+      nav a[aria-current] { text-decoration-thickness: 3px; text-underline-offset: 8px }
+      .menu-foot { display: block; position: relative; margin: 32px 0 0; font-size: 14px; color: #a9a49a }
+      .menu-foot a { font-size: 16px; min-height: 44px; display: inline-flex; color: #f2efe8 !important; opacity: 1; transform: none; text-decoration: underline; text-decoration-color: var(--red) }
+      .mast.open { color: #f2efe8; background: transparent; border-color: transparent }
+      .mast.open .brand { position: relative; z-index: 41 }
+      :global(body.menu-open) { overflow: hidden }
+    }
+    :global(html.home) .mast { position: fixed; inset: 0 0 auto 0; background: none; border: 0 }
+  </style>
+  <script>
+    // Mobile menu
+    const mast = document.querySelector<HTMLElement>('.mast');
+    const burger = document.querySelector<HTMLButtonElement>('.burger');
+    const menu = document.getElementById('menu');
+    function setMenu(open: boolean) {
+      if (!mast || !burger) return;
+      mast.classList.toggle('open', open); burger.setAttribute('aria-expanded', String(open));
+      burger.setAttribute('aria-label', open ? 'Κλείσιμο μενού' : 'Μενού');
+      document.body.classList.toggle('menu-open', open);
+      if (open) menu?.querySelector<HTMLAnchorElement>('a')?.focus(); else burger.focus({ preventScroll: true });
+    }
+    burger?.addEventListener('click', () => setMenu(!mast?.classList.contains('open')));
+    menu?.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) setMenu(false); });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && mast?.classList.contains('open')) setMenu(false); });
+    matchMedia('(min-width: 761px)').addEventListener('change', (m) => { if (m.matches && mast?.classList.contains('open')) setMenu(false); });
+    // Glitch headings: copy the text for the coloured layers; outside the homepage scenes, glitch once on arrival.
+    for (const el of document.querySelectorAll<HTMLElement>('.glitch')) {
+      el.dataset.text = el.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+      if (!el.closest('[data-scene]')) requestAnimationFrame(() => setTimeout(() => el.classList.add('go'), 150));
+    }
+    for (const img of document.querySelectorAll('.prose img')) img.addEventListener('error', () => img.closest('p, figure')?.classList.add('img-missing'));
+  </script>
+</body>
+</html>

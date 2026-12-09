@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import site from '../data/site.json';
+import { hearings } from '../lib/data';
+const count = (await hearings()).filter((h) => h.data.round === 'Αʹ βαθμός').length;
+---
+<Base title="Σχετικά" current="/schetika/" description="Τι είναι το ypoklopes.gr, η ιστοσελίδα του Reporters United για τη δίκη των υποκλοπών, και τι θα βρεις εδώ.">
+  <div class="wrap">
+    <header class="page-head">
+      <h1 class="glitch">Σχετικά</h1>
+      <p>ypoklopes.gr: Η ιστοσελίδα του Reporters United για τη δίκη των υποκλοπών</p>
+    </header>
+    <div class="prose">
+      <h2>Τι είναι το ypoklopes.gr;</h2>
+      <p>Το ypoklopes.gr είναι μια πρωτοβουλία του Reporters United στο πλαίσιο της συστηματικής κάλυψης της δίκης των υποκλοπών (τόσο στον πρώτο βαθμό του Μονομελούς Πλημμελειοδικείου Αθηνών όσο και στον δεύτερο βαθμό του Τριμελούς Εφετείου Πλημμελημάτων). Το ypoklopes.gr θα παρέχει κρίσιμες πληροφορίες για την εκδίκαση της υπόθεσης και τις εξελίξεις στο σκάνδαλο των υποκλοπών.</p>
+
+      <h2>Τι θα βρεις στο ypoklopes.gr;</h2>
+      <section class="item">
+        <h3><a href="/dikasimoi/">Σημειωματάριο δίκης</a></h3>
+        <p>Το ypoklopes.gr θα αναρτά ρεπορτάζ και τεκμήρια για όσα έχουν συμβεί σε κάθε δικάσιμο, τόσο στον πρώτο όσο και στον δεύτερο βαθμό, αναδεικνύοντας κομβικές πτυχές από τις καταθέσεις των μαρτύρων, από την ανάγνωση κρίσιμων εγγράφων, καθώς και από τις αιτιάσεις της υποστήριξης κατηγορίας και της υπεράσπισης των κατηγορουμένων. (Μπορείτε ήδη να διαβάσετε <a href="/dikasimoi/">εδώ</a> τις ανταποκρίσεις του Reporters United και για τις {count} δικασίμους από την εκδίκαση της υπόθεσης στον πρώτο βαθμό.)</p>
+      </section>
+      <section class="item">
+        <h3><a href="/archeio/">Ανοιχτά χαρτιά</a></h3>
+        <p>Το ypoklopes.gr θα διαθέτει μια δημόσια βάση δεδομένων με σημαντικά έγγραφα, τεκμήρια και ντοκουμέντα που αφορούν τόσο τη δίκη όσο και συνολικότερα την υπόθεση των υποκλοπών - ορισμένα εκ των οποίων αδημοσίευτα ώς τώρα. Η βάση θα ανανεώνεται συνεχώς κατά την πρόοδο της δίκης.</p>
+      </section>
+      <section class="item">
+        <h3><a href="/slapp/">SLAPP κατά του Reporters United</a></h3>
+        <p>Στο πλαίσιο διαφάνειας και πλήρους ενημέρωσης του κοινού, στο ypoklopes.gr θα αναρτούμε όλα τα έγγραφα που αφορούν τις εξώδικες διαμαρτυρίες και τις αγωγές κατά του Reporters United για την έρευνά μας στο σκάνδαλο των υποκλοπών:</p>
+        <ul>
+          <li>τα εξώδικα από τον κ. Δημητριάδη και άλλα πρόσωπα της υπόθεσης (όπως τον Φέλιξ Μπίτζιο και την Krikel),</li>
+          <li>τα κείμενα των αγωγών του κ. Δημητριάδη σε βάρος μας (που έχουν χαρακτηριστεί SLAPP από κορυφαίες διεθνείς οργανώσεις) και</li>
+          <li>τις δικαστικές αποφάσεις που απέρριψαν κατ' ουσίαν τις αιτιάσεις του και δικαίωσαν τα ευρήματά μας για τις παρακολουθήσεις της ΕΥΠ και του Predator.</li>
+        </ul>
+      </section>
+      <section class="item">
+        <h3><a href="/prosopa/">Τα πρόσωπα της υπόθεσης</a></h3>
+        <p>Το ypoklopes.gr θα παρέχει βασικές πληροφορίες για τους κύριους παράγοντες της δίκης (την υπεράσπιση και τους κατηγορουμένους, την πολιτική αγωγή και τα θύματα των παρακολουθήσεων, τους μάρτυρες), αλλά και για δημόσια πρόσωπα που, ως επιχειρηματίες ή δημόσιοι αξιωματούχοι, ενεπλάκησαν στην υπόθεση των υποκλοπών, ακόμα κι αν δεν είναι κατηγορούμενοι.</p>
+      </section>
+
+      <h2>{site.status.question}</h2>
+      <p>{site.status.lead} {site.status.more[0]}</p>
+      {site.status.more.slice(1).map((t) => <p>{t}</p>)}
+
+      <h2>Τα αδικήματα</h2>
+      <p>{site.charges}</p>
+
+      <p class="support"><a href={site.support}>Στήριξε το Reporters United</a></p>
+    </div>
+  </div>
+</Base>
+<style>
+  .prose { max-width: var(--read); padding-bottom: 96px }
+  .prose h2:first-child { margin-top: 0 }
+  .item { padding: 18px 0 4px; border-top: 1px solid var(--line) }
+  .item h3 { margin: 0 0 8px; font: 600 13px/1.4 var(--sans); letter-spacing: .09em; text-transform: uppercase }
+  .item h3 a { color: var(--red); text-decoration: none }
+  .item h3 a:hover { text-decoration: underline }
+  .support { margin-top: 2.4em }
+  .support a { font-family: var(--sans); font-weight: 600 }
+</style>

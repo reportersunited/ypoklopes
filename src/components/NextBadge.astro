@@ -1,0 +1,147 @@
+---
+// Floating "Επόμενη δικάσιμος" circle on every page. Drag it anywhere; × hides it for the visit;
+// a click opens a popup with date, time and place. The data comes from upcoming() in lib/data.ts.
+import site from '../data/site.json';
+import { upcoming, dateDay } from '../lib/data';
+
+const up = await upcoming();
+const day = up ? dateDay(new Date(up.date)) : '';
+const short = up ? new Intl.DateTimeFormat('el-GR', { day: 'numeric', month: 'short', timeZone: 'Europe/Athens' }).format(new Date(up.date)).replace('.', '') : '';
+---
+<div class="nb" data-date={up?.date ?? ''} hidden>
+  <button type="button" class="nb-open" aria-haspopup="dialog" aria-controls="nb-dialog">
+    <span class="nb-l">Επόμενη<br />δικάσιμος <span aria-hidden="true">›</span></span>
+    {up && <span class="nb-d">{short}</span>}
+  </button>
+  <button type="button" class="nb-x" aria-label="Απόκρυψη">×</button>
+</div>
+
+<dialog id="nb-dialog" class="nb-dlg" aria-labelledby="nb-t">
+  <div class="nb-card">
+    <button type="button" class="nb-close" aria-label="Κλείσιμο">×</button>
+    <p class="lbl prompt" id="nb-t">Επόμενη δικάσιμος</p>
+    {up ? (
+      <div class="nb-known">
+        <p class="nb-day"><time datetime={up.date}>{day}</time></p>
+        <dl>
+          {up.time && <><dt>Ώρα</dt><dd>{up.time}</dd></>}
+          {up.place && <><dt>Τόπος</dt><dd>{up.place}</dd></>}
+        </dl>
+        {up.note && <p class="nb-note">{up.note}</p>}
+      </div>
+    ) : null}
+    <p class="nb-unknown" hidden={!!up}>{site.nextHearingNote}</p>
+    <p class="nb-more"><a href="/dikasimoi/">Όλες οι δικάσιμοι στο Σημειωματάριο <span aria-hidden="true">→</span></a></p>
+  </div>
+</dialog>
+
+<script>
+  const box = document.querySelector<HTMLElement>('.nb');
+  const dlg = document.getElementById('nb-dialog') as HTMLDialogElement | null;
+  const store = (s: Storage | undefined, k: string, v?: string) => {
+    try { if (!s) return null; if (v === undefined) return s.getItem(k); s.setItem(k, v); } catch { /* storage may be blocked */ }
+    return null;
+  };
+  const local = (() => { try { return window.localStorage; } catch { return undefined; } })();
+  const session = (() => { try { return window.sessionStorage; } catch { return undefined; } })();
+
+  if (box && dlg && store(session, 'nb-hidden') !== '1') {
+    // A date that has already passed is not "next": show the general note instead.
+    const d = box.dataset.date;
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Athens' }).format(new Date());
+    if (d && d < today) {
+      dlg.querySelector('.nb-known')?.remove();
+      dlg.querySelector<HTMLElement>('.nb-unknown')!.hidden = false;
+      box.querySelector('.nb-d')?.remove();
+    }
+    box.hidden = false;
+
+    // position: saved as a fraction of the window, so it survives resizing
+    const place = (fx: number, fy: number) => {
+      const r = box.getBoundingClientRect();
+      const x = Math.min(Math.max(8, fx * innerWidth), innerWidth - r.width - 8);
+      const y = Math.min(Math.max(8, fy * innerHeight), innerHeight - r.height - 8);
+      box.style.left = `${x}px`; box.style.top = `${y}px`; box.style.right = 'auto'; box.style.bottom = 'auto';
+    };
+    const saved = store(local, 'nb-pos');
+    let pos: [number, number] | null = null;
+    try { pos = saved ? JSON.parse(saved) : null; } catch { pos = null; }
+    if (pos) place(pos[0], pos[1]);
+    addEventListener('resize', () => { if (pos) place(pos[0], pos[1]); });
+
+    const open = box.querySelector<HTMLButtonElement>('.nb-open')!;
+    let start: { x: number; y: number; l: number; t: number } | null = null;
+    let dragged = false;
+    open.addEventListener('pointerdown', (e) => {
+      const r = box.getBoundingClientRect();
+      start = { x: e.clientX, y: e.clientY, l: r.left, t: r.top }; dragged = false;
+      open.setPointerCapture(e.pointerId);
+    });
+    open.addEventListener('pointermove', (e) => {
+      if (!start) return;
+      const dx = e.clientX - start.x, dy = e.clientY - start.y;
+      if (!dragged && Math.hypot(dx, dy) < 6) return;
+      dragged = true; box.classList.add('dragging');
+      pos = [(start.l + dx) / innerWidth, (start.t + dy) / innerHeight];
+      place(pos[0], pos[1]);
+    });
+    const end = () => {
+      if (dragged && pos) store(local, 'nb-pos', JSON.stringify(pos));
+      start = null; box.classList.remove('dragging');
+    };
+    open.addEventListener('pointerup', end);
+    open.addEventListener('pointercancel', end);
+    open.addEventListener('click', (e) => {
+      if (dragged) { e.preventDefault(); dragged = false; return; }
+      dlg.showModal();
+    });
+
+    box.querySelector('.nb-x')!.addEventListener('click', () => {
+      box.hidden = true; store(session, 'nb-hidden', '1');
+    });
+    dlg.querySelector('.nb-close')!.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+
+  }
+</script>
+
+<style>
+  .nb { position: fixed; right: 22px; bottom: 22px; z-index: 60; width: 112px; height: 112px; touch-action: none }
+  .nb[hidden] { display: none }
+  .nb-open { position: relative; width: 100%; height: 100%; border: 0; border-radius: 50%; background: var(--red); color: #fff; cursor: grab;
+    display: grid; place-content: center; gap: 4px; text-align: center; font: 600 11.5px/1.25 var(--sans); letter-spacing: .08em; text-transform: uppercase;
+    box-shadow: 0 10px 30px rgb(0 0 0 / .28); overflow: hidden }
+  .nb-open::after { content: ''; position: absolute; inset: 0; background: url(/grain.png); opacity: .35; mix-blend-mode: overlay; pointer-events: none }
+  .nb-open::before { content: ''; position: absolute; inset: -1px; border-radius: 50%; border: 2px solid var(--red); animation: nb-pulse 2.4s ease-out infinite; pointer-events: none }
+  .nb.dragging .nb-open { cursor: grabbing; transform: scale(1.04) }
+  .nb-l { position: relative; z-index: 1 }
+  .nb-l span { font-size: 15px; line-height: 0 }
+  .nb-d { position: relative; z-index: 1; font-weight: 400; letter-spacing: .06em; opacity: .9 }
+  .nb-open:focus-visible { outline: 2px solid #fff; outline-offset: 3px }
+  .nb-x { position: absolute; top: -2px; right: -2px; width: 30px; height: 30px; border: 0; border-radius: 50%; background: #121212; color: #f2efe8;
+    font: 400 18px/1 var(--sans); cursor: pointer; box-shadow: 0 2px 8px rgb(0 0 0 / .3) }
+  .nb-x:hover { background: #fff; color: #121212 }
+  @keyframes nb-pulse { 0% { transform: scale(1); opacity: .7 } 100% { transform: scale(1.35); opacity: 0 } }
+  @media (prefers-reduced-motion: reduce) { .nb-open::before { animation: none; opacity: 0 } }
+  @media (max-width: 600px) { .nb { right: 14px; bottom: 14px; width: 96px; height: 96px } .nb-open { font-size: 10.5px } }
+
+  .nb-dlg { width: min(460px, calc(100vw - 32px)); padding: 0; border: 0; background: transparent; color: #f2efe8 }
+  .nb-dlg::backdrop { background: rgb(10 10 10 / .6); backdrop-filter: blur(3px) }
+  .nb-card { position: relative; padding: 30px 30px 26px; background: #121212; overflow: hidden; box-shadow: 0 24px 60px rgb(0 0 0 / .45) }
+  .nb-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--red) }
+  .nb-card::after { content: ''; position: absolute; inset: 0; background: url(/grain.png); opacity: .25; mix-blend-mode: overlay; pointer-events: none }
+  .nb-card > :not(.nb-close) { position: relative; z-index: 1 }
+  .nb-card p { margin: 0 }
+  .nb-card .lbl { color: #b5b5b0 }
+  .nb-close { position: absolute; top: 12px; right: 12px; z-index: 2; width: 40px; height: 40px; border: 0; background: none; color: #f2efe8; font: 400 26px/1 var(--sans); cursor: pointer }
+  .nb-close:hover { color: var(--red) }
+  .nb-day { margin-top: 10px !important; font-size: clamp(24px, 6vw, 30px); font-weight: 600; line-height: 1.15; letter-spacing: -.015em }
+  .nb-card dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 16px 0 0; font-size: 16px }
+  .nb-card dt { color: #9b9b97; font-size: 12px; letter-spacing: .09em; text-transform: uppercase; padding-top: 3px }
+  .nb-card dd { margin: 0; color: #e6e2da }
+  .nb-note { margin-top: 12px !important; color: #9b9b97; font-size: 15px }
+  .nb-unknown { margin-top: 10px !important; font-size: 19px; line-height: 1.45 }
+  .nb-more { margin-top: 18px !important; font-size: 14.5px }
+  .nb-more a { border-bottom: 1px solid currentColor; padding-bottom: 1px }
+  .nb-more a:hover { color: #ff6b5e }
+</style>

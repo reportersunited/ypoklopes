@@ -1,0 +1,297 @@
+---
+// Fixed WebGL backdrop for the homepage scenes: a phone, the device Predator was sent to.
+// Each <section data-scene> sets how the phone sits and what its screen shows:
+//   data-x       horizontal position as a share of the visible half-width (-1 … 1)
+//   data-z       camera distance (bigger = smaller)
+//   data-ry      turn around the vertical axis, in radians
+//   data-screen  lock | listen | infected | appeal | contacts | off | none (no phone)
+//   data-contacts JSON list for the contacts screen: [{ name, sub, label, avatar? }]
+---
+<div class="phone3d" aria-hidden="true"><canvas></canvas></div>
+<style>
+  .phone3d { position: fixed; inset: 0; z-index: 0; pointer-events: none }
+  .phone3d canvas { width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.4s ease }
+  .phone3d canvas.on { opacity: 1 }
+  .phone3d canvas.on.gone { opacity: 0; transition-duration: .6s }
+</style>
+<script>
+  import * as THREE from 'three';
+  import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+  import { onScene } from '../lib/scenes';
+
+  const canvas = document.querySelector<HTMLCanvasElement>('.phone3d canvas');
+  const scenes = [...document.querySelectorAll<HTMLElement>('section[data-scene]')];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const glOK = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
+
+  if (canvas && scenes.length && glOK) {
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+    const phone = new THREE.Group(); scene.add(phone);
+
+    // Body
+    const W = 1.5, H = 3.1, D = 0.16;
+    const bodyMat = new THREE.MeshStandardMaterial({ color: '#1c1b1d', metalness: 0.55, roughness: 0.38 });
+    phone.add(new THREE.Mesh(new RoundedBoxGeometry(W, H, D, 6, 0.2), bodyMat));
+    // Side buttons
+    const btnMat = new THREE.MeshStandardMaterial({ color: '#2a292c', metalness: 0.6, roughness: 0.35 });
+    [[0.75, 0.55, 0.32], [0.75, 0.1, 0.32], [-0.75, 0.7, 0.5]].forEach(([x, y, h]) => {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(0.03, h, 0.06), btnMat); b.position.set(x * 1.02, y, 0); phone.add(b);
+    });
+    // Back camera module
+    const camBlock = new THREE.Mesh(new RoundedBoxGeometry(0.62, 0.62, 0.05, 4, 0.12), bodyMat); camBlock.position.set(-0.36, 1.08, -D / 2 - 0.02); phone.add(camBlock);
+    const lensMat = new THREE.MeshStandardMaterial({ color: '#0a0a0b', metalness: 0.9, roughness: 0.15 });
+    [[-0.5, 1.22], [-0.22, 0.94], [-0.5, 0.94]].forEach(([x, y]) => { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.05, 24), lensMat); l.rotation.x = Math.PI / 2; l.position.set(x, y, -D / 2 - 0.05); phone.add(l); });
+
+    // Screen: drawn into a canvas, shown on a plane in front of the body
+    const SW = 540, SH = Math.round(540 * (H - 0.14) / (W - 0.14));
+    const sc = document.createElement('canvas'); sc.width = SW; sc.height = SH;
+    const g = sc.getContext('2d')!;
+    const tex = new THREE.CanvasTexture(sc); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.14, H - 0.14), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+    screen.position.z = D / 2 + 0.002; phone.add(screen);
+    // Glass sheen
+    const sheen = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.14, H - 0.14), new THREE.MeshPhysicalMaterial({ color: '#ffffff', transparent: true, opacity: 0.06, roughness: 0.1, metalness: 0, clearcoat: 1 }));
+    sheen.position.z = D / 2 + 0.004; phone.add(sheen);
+
+    // Light: warm key, red rim, cool fill
+    scene.add(new THREE.AmbientLight('#ffffff', 0.35));
+    const key = new THREE.DirectionalLight('#fff1e0', 2.2); key.position.set(-3, 4, 5); scene.add(key);
+    const rim = new THREE.DirectionalLight('#c9382b', 3); rim.position.set(4, 1, -2); scene.add(rim);
+    const fill = new THREE.DirectionalLight('#4a63ff', 1.2); fill.position.set(-4, -2, 2); scene.add(fill);
+
+    // A grain tile for the wallpaper
+    const noise = document.createElement('canvas'); noise.width = noise.height = 128;
+    { const n = noise.getContext('2d')!, d = n.createImageData(128, 128); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 26; } n.putImageData(d, 0, 0); }
+
+    const tf = new Intl.DateTimeFormat('el-GR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/Athens' });
+    const df = new Intl.DateTimeFormat('el-GR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Athens' });
+    const FONT = 'Commissioner, system-ui, sans-serif';
+
+    function round(x: number, y: number, w: number, h: number, r: number) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+    function grainFill() { g.fillStyle = g.createPattern(noise, 'repeat')!; g.fillRect(0, 0, SW, SH); }
+    function statusBar(color = '#fff') {
+      g.fillStyle = color; g.font = `600 24px ${FONT}`; g.textBaseline = 'middle';
+      g.fillText(tf.format(new Date()), 44, 46);
+      g.fillRect(SW - 88, 38, 40, 18); g.fillRect(SW - 46, 43, 4, 8);
+      g.fillStyle = '#000'; round(SW / 2 - 70, 26, 140, 40, 20); g.fill(); // camera pill
+    }
+    function wallpaper(a: string, b: string) {
+      const gr = g.createLinearGradient(0, 0, SW * 0.4, SH);
+      gr.addColorStop(0, a); gr.addColorStop(1, b); g.fillStyle = gr; g.fillRect(0, 0, SW, SH);
+      const rg = g.createRadialGradient(SW * 0.8, SH * 0.75, 10, SW * 0.8, SH * 0.75, SW);
+      rg.addColorStop(0, 'rgba(201,56,43,.5)'); rg.addColorStop(1, 'rgba(201,56,43,0)'); g.fillStyle = rg; g.fillRect(0, 0, SW, SH);
+      grainFill();
+    }
+    function wrap(text: string, x: number, y: number, max: number, lh: number) {
+      const words = text.split(' '); let line = '';
+      for (const w of words) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > max && line) { g.fillText(line, x, y); line = w; y += lh; } else line = t; }
+      g.fillText(line, x, y); return y;
+    }
+    function lines(text: string, max: number) {
+      const out: string[] = []; let line = '';
+      for (const w of text.split(' ')) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > max && line) { out.push(line); line = w; } else line = t; }
+      if (line) out.push(line); return out;
+    }
+    function notification(y: number, app: string, title: string, body: string, link?: string) {
+      // Height follows the text, with the same padding below as above.
+      g.font = `400 22px ${FONT}`; g.textBaseline = 'middle';
+      const ls = lines(body, SW - 110), pad = 30;
+      const h = 92 + 34 + ls.length * 30 + (link ? 36 : 0) + pad;
+      g.fillStyle = 'rgba(244,244,243,.92)'; round(28, y, SW - 56, h, 30); g.fill();
+      g.fillStyle = '#22369a'; round(52, y + 26, 44, 44, 12); g.fill();
+      g.fillStyle = '#fff'; g.font = `600 22px ${FONT}`; g.fillText('✉', 62, y + 49);
+      g.fillStyle = '#6b6b68'; g.font = `400 20px ${FONT}`; g.fillText(app, 112, y + 48); g.fillText('τώρα', SW - 104, y + 48);
+      g.fillStyle = '#111'; g.font = `600 24px ${FONT}`; g.fillText(title, 52, y + 104);
+      g.font = `400 22px ${FONT}`; ls.forEach((l, i) => g.fillText(l, 52, y + 138 + i * 30));
+      if (link) { const ly = y + 138 + ls.length * 30 + 6; g.fillStyle = '#22369a'; g.fillText(link, 52, ly); g.fillRect(52, ly + 14, g.measureText(link).width, 2); }
+    }
+
+    // Contacts: the four defendants. Faces are flat illustrations, not likenesses;
+    // set "avatar" in people.json to an image path to show a real portrait instead.
+    type Contact = { name: string; sub: string; label: string; avatar?: string };
+    let contacts: Contact[] = [];
+    const imgs = new Map<string, HTMLImageElement>();
+    function loadContacts(el: HTMLElement) {
+      try { contacts = JSON.parse(el.dataset.contacts || '[]'); } catch { contacts = []; }
+      for (const c of contacts) if (c.avatar && !imgs.has(c.avatar)) { const im = new Image(); im.onload = () => { lastDraw = -1; }; im.src = c.avatar; imgs.set(c.avatar, im); }
+    }
+    const PAL = [
+      { bg: '#22369a', head: '#ededeb', hair: '#131313', body: '#9e1f15' },
+      { bg: '#9e1f15', head: '#ededeb', hair: '#2a2a2a', body: '#131313' },
+      { bg: '#d9d9d6', head: '#f4f4f3', hair: '#131313', body: '#22369a' },
+      { bg: '#1b1b1b', head: '#ededeb', hair: '#6a6a67', body: '#9e1f15' },
+    ];
+    function jitterEllipse(cx: number, cy: number, rx: number, ry: number, seed: number, jag = 0) {
+      g.beginPath();
+      for (let a = 0; a <= 40; a++) {
+        const th = (a / 40) * Math.PI * 2, j = Math.sin(seed * 12.9 + a * 7.3) * jag;
+        const x = cx + Math.cos(th) * (rx + j), y = cy + Math.sin(th) * (ry + j);
+        a ? g.lineTo(x, y) : g.moveTo(x, y);
+      }
+      g.closePath();
+    }
+    function avatar(cx: number, cy: number, r: number, i: number, src?: string) {
+      g.save(); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.clip();
+      const im = src ? imgs.get(src) : undefined;
+      if (im && im.complete && im.naturalWidth) { g.drawImage(im, cx - r, cy - r, r * 2, r * 2); g.restore(); return; }
+      const p = PAL[i % PAL.length];
+      g.fillStyle = p.bg; g.fillRect(cx - r, cy - r, r * 2, r * 2);
+      const hx = cx, hy = cy - r * 0.12;
+      if (i === 1) { g.fillStyle = p.hair; jitterEllipse(hx, hy + r * 0.12, r * 0.5, r * 0.62, i + 9, 2.2); g.fill(); } // long hair behind
+      g.fillStyle = p.body; jitterEllipse(cx, cy + r * 0.95, r * 0.78, r * 0.5, i + 3); g.fill();            // shoulders
+      g.fillStyle = p.head; g.fillRect(hx - r * 0.12, hy + r * 0.25, r * 0.24, r * 0.3);                          // neck
+      jitterEllipse(hx, hy, r * 0.32, r * 0.4, i + 1); g.fill();                                                    // head
+      g.fillStyle = p.hair;
+      if (i === 0) { g.beginPath(); g.ellipse(hx, hy - r * 0.2, r * 0.33, r * 0.22, 0, Math.PI, 0); g.fill(); }
+      if (i === 1) { g.beginPath(); g.ellipse(hx, hy - r * 0.18, r * 0.36, r * 0.26, 0, Math.PI, 0); g.fill(); }
+      if (i === 2) { g.beginPath(); g.ellipse(hx + r * 0.05, hy - r * 0.26, r * 0.3, r * 0.15, -0.2, Math.PI, 0); g.fill();
+        g.strokeStyle = '#141312'; g.lineWidth = 2.5; g.beginPath(); g.arc(hx - r * 0.13, hy + r * 0.02, r * 0.09, 0, 7); g.arc(hx + r * 0.13, hy + r * 0.02, r * 0.09, 0, 7); g.stroke(); }
+      if (i === 3) { for (let k = -3; k <= 3; k++) { g.beginPath(); g.arc(hx + k * r * 0.09, hy - r * 0.32 + Math.abs(k) * 2.5, r * 0.11, 0, 7); g.fill(); } }
+      g.restore();
+    }
+    function drawContacts() {
+      g.fillStyle = '#f4f4f3'; g.fillRect(0, 0, SW, SH); grainFill();
+      statusBar('#141312');
+      g.fillStyle = '#141312'; g.font = `600 56px ${FONT}`; g.textBaseline = 'alphabetic'; g.fillText('Επαφές', 44, 168);
+      g.fillStyle = '#e6e6e4'; round(44, 196, SW - 88, 54, 16); g.fill();
+      g.fillStyle = '#8a8a85'; g.font = `400 22px ${FONT}`; g.fillText('⌕  Αναζήτηση', 66, 231);
+      g.fillStyle = '#8a8a85'; g.font = `600 18px ${FONT}`; g.fillText(`ΚΑΤΗΓΟΡΟΥΜΕΝΟΙ · ${contacts.length}`, 44, 300);
+      contacts.forEach((c, i) => {
+        const y = 330 + i * 150;
+        avatar(44 + 52, y + 60, 52, i, c.avatar);
+        g.fillStyle = '#141312'; g.font = `600 27px ${FONT}`;
+        let name = c.name; while (g.measureText(name).width > SW - 196 && name.length > 4) name = name.slice(0, -2) + '…';
+        g.fillText(name, 170, y + 48);
+        g.fillStyle = '#6a6a67'; g.font = `400 21px ${FONT}`; g.fillText(c.sub, 170, y + 80);
+        g.font = `600 15px ${FONT}`; const lw = g.measureText(c.label.toUpperCase()).width + 20;
+        g.fillStyle = '#9e1f15'; round(170, y + 94, lw, 26, 6); g.fill();
+        g.fillStyle = '#fff'; g.fillText(c.label.toUpperCase(), 180, y + 112);
+        g.fillStyle = '#dededb'; g.fillRect(170, y + 138, SW - 214, 1.5);
+      });
+      g.fillStyle = '#eaeae8'; g.fillRect(0, SH - 110, SW, 110);
+      g.font = `400 19px ${FONT}`; g.textAlign = 'center';
+      [['Αγαπημένα', '#8a8a85'], ['Πρόσφατα', '#8a8a85'], ['Επαφές', '#22369a']].forEach(([l, c], k) => { g.fillStyle = c; g.fillText(l, SW * (k + 0.5) / 3, SH - 52); });
+      g.textAlign = 'left';
+    }
+
+    function drawScreen(state: string, t: number) {
+      g.clearRect(0, 0, SW, SH);
+      g.save(); round(0, 0, SW, SH, 64); g.clip();
+      if (state === 'off') {
+        g.fillStyle = '#050506'; g.fillRect(0, 0, SW, SH);
+        const rg = g.createLinearGradient(0, 0, SW, SH); rg.addColorStop(0, 'rgba(255,255,255,.07)'); rg.addColorStop(0.5, 'rgba(255,255,255,0)'); g.fillStyle = rg; g.fillRect(0, 0, SW, SH);
+      } else if (state === 'lock' || state === 'appeal') {
+        wallpaper('#15205a', '#0c0b0f');
+        statusBar();
+        g.fillStyle = '#fff'; g.textAlign = 'center';
+        g.font = `400 24px ${FONT}`; g.fillText(df.format(new Date()), SW / 2, 150);
+        g.font = `600 150px ${FONT}`; g.fillText(tf.format(new Date()), SW / 2, 270);
+        g.textAlign = 'left';
+        if (state === 'lock') notification(420, 'Μηνύματα', 'Άγνωστος αποστολέας', 'Δες αυτό, σε αφορά:', 'https://████.gr/a7Kq');
+        else notification(420, 'ypoklopes.gr', 'Βʹ βαθμός', 'Η δίκη των υποκλοπών συνεχίζεται στο Εφετείο.');
+      } else if (state === 'listen') {
+        g.fillStyle = '#0d0d0f'; g.fillRect(0, 0, SW, SH); grainFill();
+        statusBar();
+        // Recording indicators, as the OS would show them
+        g.fillStyle = '#c9382b'; g.beginPath(); g.arc(SW - 120, 46, 7, 0, 7); g.fill();
+        g.fillStyle = '#35c759'; g.beginPath(); g.arc(SW - 100, 46, 7, 0, 7); g.fill();
+        const on = Math.floor(t * 1.6) % 2 === 0;
+        g.fillStyle = on ? '#c9382b' : '#5a1a16'; g.beginPath(); g.arc(72, 200, 14, 0, 7); g.fill();
+        g.fillStyle = '#fff'; g.font = `600 30px ${FONT}`; g.fillText('Καταγραφή', 100, 202);
+        g.fillStyle = '#8b8b85'; g.font = `400 22px ${FONT}`; g.fillText('Μικρόφωνο · Κάμερα · Μηνύματα', 52, 250);
+        // Waveform
+        const mid = SH * 0.5, bars = 42, bw = (SW - 104) / bars;
+        for (let i = 0; i < bars; i++) {
+          const a = Math.abs(Math.sin(i * 0.55 + t * 3.1) * Math.sin(i * 0.17 + t * 1.3)) * 0.9 + 0.08;
+          const h = a * 220; g.fillStyle = i % 7 === 0 ? '#c9382b' : '#ecebe6';
+          round(52 + i * bw, mid - h / 2, Math.max(2, bw - 5), h, 3); g.fill();
+        }
+        g.fillStyle = '#8b8b85'; g.font = `400 22px ${FONT}`;
+        const secs = Math.floor(t * 1); g.fillText(`00:${String(14 + Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`, 52, mid + 180);
+        g.fillStyle = 'rgba(255,255,255,.08)'; for (let i = 0; i < 4; i++) { round(52, mid + 240 + i * 74, SW - 104, 54, 14); g.fill(); }
+      } else if (state === 'contacts') {
+        drawContacts();
+      } else if (state === 'infected') {
+        g.fillStyle = '#9e1f15'; g.fillRect(0, 0, SW, SH);
+        // Glitch bands
+        for (let i = 0; i < 14; i++) {
+          const y = ((i * 97 + t * 260 * (i % 3 + 1)) % (SH + 80)) - 40;
+          g.fillStyle = i % 4 === 0 ? 'rgba(0,0,0,.55)' : i % 3 === 0 ? 'rgba(255,255,255,.18)' : 'rgba(255,120,100,.35)';
+          g.fillRect((Math.sin(t * 7 + i) * 40) - 20, y, SW + 60, 6 + (i % 5) * 7);
+        }
+        grainFill(); grainFill();
+        statusBar('#fff');
+        g.fillStyle = '#fff'; g.font = `600 44px ${FONT}`; g.fillText('Η συσκευή', 52, 220); g.fillText('παρακολουθείται.', 52, 272);
+        g.font = `400 20px ui-monospace, Menlo, monospace`; g.fillStyle = 'rgba(255,255,255,.85)';
+        const lines = ['> sms.read()', '> mic.open()', '> camera.capture()', '> location.track()', '> upload …'];
+        lines.forEach((l, i) => { if ((t * 2.2) % 6 > i * 0.8) g.fillText(l, 52, 380 + i * 40); });
+      }
+      g.restore();
+      tex.needsUpdate = true;
+    }
+
+    // Scene targets
+    const read = (el: HTMLElement) => ({ x: +(el.dataset.x ?? 0), z: +(el.dataset.z ?? 9), ry: +(el.dataset.ry ?? 0), screen: el.dataset.screen ?? 'lock' });
+    let active = scenes[0];
+    let target = read(active);
+    const cur = { x: target.x, z: target.z, ry: target.ry };
+    let state = target.screen, lastDraw = -1, Wd = 1, Hd = 1;
+    if (state === 'contacts') loadContacts(active);
+
+    function size() { Wd = canvas!.clientWidth; Hd = canvas!.clientHeight; renderer.setSize(Wd, Hd, false); camera.aspect = Wd / Hd; camera.updateProjectionMatrix(); }
+    new ResizeObserver(size).observe(canvas); size();
+
+    function place() {
+      const narrow = Wd < 760;
+      camera.position.z = cur.z * (narrow ? 1.8 : 1);
+      const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z * camera.aspect;
+      const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
+      phone.position.x = narrow ? 0 : cur.x * half;
+      phone.position.y = narrow ? halfH * 0.36 : 0;
+    }
+
+    // Follow the shared scene tracker, so the screen always matches the section on view.
+    function apply(el: HTMLElement) {
+      active = el; target = read(active);
+      canvas!.classList.toggle('gone', target.screen === 'none');
+      if (target.screen === 'contacts') loadContacts(active);
+      if (target.screen !== 'none' && target.screen !== state) { state = target.screen; drawScreen(state, 0); lastDraw = -1; }
+      canvas!.dataset.state = target.screen === 'none' ? 'none' : state;
+      if (reduce) { Object.assign(cur, target); place(); phone.rotation.set(0.05, cur.ry, 0); renderer.render(scene, camera); }
+    }
+
+    onScene((el) => apply(el));
+
+    if (reduce) {
+      drawScreen(state, 0); place(); phone.rotation.set(0.05, cur.ry, 0); renderer.render(scene, camera); canvas.classList.add('on');
+    } else {
+      let last = performance.now(), clock = 0, raf = 0, mx = 0, my = 0;
+      addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; }, { passive: true });
+      const loop = () => {
+        cancelAnimationFrame(raf);
+        if (document.hidden) return;
+        const now = performance.now(), dt = Math.min((now - last) / 1000, 0.05); last = now; clock += dt;
+        const k = 1 - Math.pow(0.03, dt);
+        cur.x += (target.x - cur.x) * k; cur.z += (target.z - cur.z) * k; cur.ry += (target.ry - cur.ry) * k;
+        place();
+        phone.position.y += Math.sin(clock * 0.9) * 0.06;
+        phone.rotation.y = cur.ry + Math.sin(clock * 0.45) * 0.08 + mx * 0.2;
+        phone.rotation.x = 0.06 + Math.sin(clock * 0.6) * 0.03 + my * 0.2;
+        phone.rotation.z = Math.sin(clock * 0.35) * 0.03;
+        // Animated screens redraw ~15 times a second; still ones once a second (for the clock)
+        const rate = state === 'listen' || state === 'infected' ? 1 / 15 : 1;
+        if (lastDraw < 0 || clock - lastDraw > rate) { drawScreen(state, clock); lastDraw = clock; }
+        renderer.render(scene, camera);
+        raf = requestAnimationFrame(loop);
+      };
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = performance.now(); loop(); } });
+      document.fonts?.ready.then(() => { lastDraw = -1; });
+      requestAnimationFrame(() => canvas.classList.add('on'));
+      loop();
+    }
+  }
+</script>

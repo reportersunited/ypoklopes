@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import episodes from '../data/podcasts.json';
+import Cover from '../components/Cover.astro';
+
+const df = new Intl.DateTimeFormat('el-GR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Athens' });
+const list = [...episodes].sort((a, b) => b.number - a.number);
+const tones = ['red', 'blue', 'black'] as const;
+---
+<Base title="Podcast" current="/podcast/" description="Το podcast του Reporters United για τη δίκη των υποκλοπών με το Predator.">
+  <div class="wrap">
+    <header class="page-head">
+      <h1 class="glitch">Podcast</h1>
+      <p>Η δίκη των υποκλοπών σε ηχητικά επεισόδια: όσα ακούστηκαν στην αίθουσα, όσα δεν ειπώθηκαν, και τι σημαίνουν.</p>
+    </header>
+
+    <ol class="eps">
+      {list.map((e) => {
+        return (
+          <li class="ep" id={e.id}>
+            <div class="cv"><Cover no={e.number} label="Reporters United · Podcast" tone={tones[(e.number - 1) % tones.length]} /></div>
+            <div class="txt">
+              <p class="lbl">Επεισόδιο {e.number} · <time datetime={e.date}>{df.format(new Date(e.date))}</time> · {e.minutes} λεπτά</p>
+              <h2>{e.title}</h2>
+              <p class="desc">{e.description}</p>
+              {e.credits && <p class="lbl">{e.credits}</p>}
+              <p class="listen">
+                <span class="lbl">Ακούστε στο</span>
+                <a href={`https://open.spotify.com/episode/${e.spotify}`}>Spotify <span aria-hidden="true">↗</span></a>
+                {e.apple && <a href={e.apple}>Apple Podcasts <span aria-hidden="true">↗</span></a>}
+              </p>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  </div>
+</Base>
+<style>
+  .eps { list-style: none; margin: 0 0 96px; padding: 0 }
+  .ep { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 48px; padding: 40px 0; border-top: 1px solid var(--line); scroll-margin-top: 80px }
+  .cv { align-self: start }
+  .txt h2 { font-size: clamp(24px, 2.6vw, 34px); margin: 8px 0 14px }
+  .desc { max-width: 62ch; font: 400 18px/1.65 var(--serif) }
+  .listen { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 20px }
+  .listen .lbl { margin-right: 4px }
+  .listen a { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 18px; border: 1px solid var(--ink); font-weight: 600; font-size: 15px; transition: background .2s, color .2s }
+  .listen a:hover { background: var(--ink); color: var(--bg) }
+  .listen a span { font-weight: 400 }
+  @media (max-width: 700px) { .ep { grid-template-columns: minmax(0, 1fr); gap: 24px } .cv { width: 200px } }
+</style>

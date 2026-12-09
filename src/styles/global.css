@@ -1,0 +1,111 @@
+/*
+VOICE   Quiet, exact, serious, with the cold edge of a compromised screen.
+IDEA    A court record seen through an infected phone: terminal prompts, glitching headlines, scanlines.
+PICTURE A phone, the device Predator was sent to, turning behind the homepage scenes.
+COLOUR  Grainy ink black, neutral off-white, deep red and deep blue. TYPE Commissioner throughout, Literata for long reading.
+LAYOUT  One column, generous air, hairlines.
+*/
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f7f7f6, #121212);
+  --ink: light-dark(#131313, #ececea);
+  --mute: light-dark(#6a6a67, #9b9b97);
+  --line: light-dark(#e2e2df, #2a2a2a);
+  --red: light-dark(#b0241a, #c9382b);
+  --blue: #22369a;
+  --night: #121212;
+  --sans: 'Commissioner', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --serif: 'Literata', Georgia, serif;
+  --w: 1120px;
+  --read: 680px;
+}
+:root[data-theme=light] { color-scheme: light }
+:root[data-theme=dark] { color-scheme: dark }
+* { box-sizing: border-box; min-width: 0 }
+html { scroll-padding-top: 72px; -webkit-text-size-adjust: 100% }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.6 var(--sans); overflow-x: clip }
+a { color: inherit; text-decoration: none }
+a:hover { color: var(--red) }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 3px }
+img { max-width: 100%; height: auto }
+h1, h2, h3 { font-weight: 600; line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; margin: 0 0 .5em }
+h1 { font-size: clamp(36px, 5.6vw, 64px) }
+h2 { font-size: clamp(28px, 3.6vw, 44px) }
+h3 { font-size: 20px; line-height: 1.3; letter-spacing: -.01em }
+p { margin: 0 0 1em }
+.wrap { max-width: var(--w); margin: 0 auto; padding-inline: max(6vw, 20px) }
+/* Small texts: capitals, tracked out. With lang="el" the browser drops the Greek tonos when uppercasing. */
+.caps, .lbl { text-transform: uppercase; letter-spacing: .09em; font-feature-settings: 'case' }
+.lbl { font: 400 12px/1.7 var(--sans); color: var(--mute) }
+.arrow { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; border-bottom: 1px solid currentColor; padding-top: 6px }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0) }
+.page-head { padding-block: clamp(56px, 9vw, 120px) clamp(32px, 4vw, 48px) }
+.page-head p { max-width: 58ch; color: var(--mute); font-size: 19px }
+[hidden] { display: none !important }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } html { scroll-behavior: auto !important } }
+
+/* Long reading text (hearings, about) */
+.prose { font: 400 18.5px/1.75 var(--serif) }
+.prose p { margin: 0 0 1.15em }
+.prose h2, .prose h3, .prose h4 { font: 600 22px/1.3 var(--sans); letter-spacing: -.01em; margin: 2em 0 .6em }
+.prose h2 strong, .prose h3 strong { font-weight: inherit }
+.prose a { color: var(--red); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--red) 45%, transparent); text-decoration-thickness: 1.5px; text-underline-offset: .2em; transition: text-decoration-color .15s }
+.prose a:hover { color: var(--red); text-decoration-color: var(--red) }
+.prose blockquote { margin: 1.4em 0; padding-left: 20px; border-left: 2px solid var(--red); font-style: italic }
+.prose ul { padding-left: 1.2em }
+.prose img { display: block; margin: 1.5em 0; max-width: 100%; height: auto }
+/* Images on their own line become figures; the image title is the caption */
+.prose .fig { margin: 2em 0 }
+.prose .fig img { margin: 0; width: 100% }
+.prose figcaption { margin-top: 10px; font: 400 14px/1.5 var(--sans); color: var(--mute) }
+/* YouTube, X and Instagram links on their own line become embeds */
+.prose .embed { margin: 2em 0; font-family: var(--sans) }
+.prose .embed blockquote { margin: 0 auto; padding: 18px 20px; border: 1px solid var(--line); font-style: normal }
+.prose .embed-frame { position: relative; aspect-ratio: 16 / 9; background: #000 }
+.prose .embed-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0 }
+.prose .embed-x .twitter-tweet, .prose .embed-instagram .instagram-media { margin-inline: auto !important }
+.prose .img-missing { display: none }
+.prose .pt { position: relative; padding-left: 44px }
+.prose .pt::before { content: attr(data-n); position: absolute; left: 0; top: .32em; font: 600 12.5px/1.75 var(--sans); letter-spacing: .04em; color: var(--red) }
+.prose .pt-dot { position: relative; padding-left: 44px }
+.prose .pt-dot::before { content: ''; position: absolute; left: 3px; top: .8em; width: 5px; height: 5px; border-radius: 50%; background: var(--ink) }
+.prose .pt-quote { padding-left: 44px; font-style: italic; color: var(--mute) }
+@media (max-width: 600px) { .prose { font-size: 17.5px } .prose .pt, .prose .pt-dot, .prose .pt-quote { padding-left: 32px } }
+
+/* Grain over everything */
+body::after { content: ''; position: fixed; inset: -50%; z-index: 60; pointer-events: none; background: url(/grain.png); opacity: .1; mix-blend-mode: multiply }
+@media (prefers-color-scheme: dark) { body::after { mix-blend-mode: overlay; opacity: .22 } }
+:root[data-theme=dark] body::after, html.home body::after { mix-blend-mode: overlay; opacity: .24 }
+:root[data-theme=light]:not(.home) body::after { mix-blend-mode: multiply; opacity: .1 }
+
+/* Highlight: a thin red underline that draws itself in */
+.hl { background-image: linear-gradient(var(--hl, var(--red)), var(--hl, var(--red))); background-repeat: no-repeat; background-position: 0 94%; background-size: 100% .11em; padding-bottom: .04em }
+.hl.blue { --hl: #3a55d6 }
+
+
+/* ---------- Compromised-screen details ---------- */
+/* A terminal prompt before a line, and a blinking block cursor after it */
+.prompt::before { content: '> '; color: var(--red) }
+.caret::after { content: ''; display: inline-block; width: .55em; height: 1.05em; margin-left: .15em; vertical-align: -.15em; background: currentColor; animation: caret 1.05s steps(1) infinite }
+@keyframes caret { 50% { opacity: 0 } }
+
+/* Glitch: two coloured copies of the text slice and shift, then settle.
+   The text copy comes from data-text, filled in by script. */
+.glitch { position: relative }
+.glitch::before, .glitch::after { content: attr(data-text); position: absolute; inset: 0; pointer-events: none; opacity: 0; white-space: inherit }
+.glitch::before { color: #ff3b2f; mix-blend-mode: screen }
+.glitch::after { color: #3a63ff; mix-blend-mode: screen }
+:root:not(.home) .glitch::before, :root:not(.home) .glitch::after { mix-blend-mode: multiply }
+.glitch.go { animation: gl-shake .75s steps(2, end) 1 }
+.glitch.go::before { animation: gl-a .75s steps(1, end) 1 }
+.glitch.go::after { animation: gl-b .75s steps(1, end) 1 }
+.glitch.loop.go { animation: gl-shake .75s steps(2, end) 1, gl-idle 7s 1.2s infinite }
+.glitch.loop.go::before { animation: gl-a .75s steps(1, end) 1, gl-a-idle 7s 1.2s infinite }
+.glitch.loop.go::after { animation: gl-b .75s steps(1, end) 1, gl-b-idle 7s 1.2s infinite }
+@keyframes gl-shake { 0% { transform: translate(2px, 0) skewX(-4deg) } 30% { transform: translate(-3px, 0) } 60% { transform: translate(1px, 0) skewX(2deg) } 100% { transform: none } }
+@keyframes gl-a { 0% { opacity: .9; clip-path: inset(8% 0 72% 0); transform: translate(-7px, 0) } 20% { clip-path: inset(58% 0 14% 0); transform: translate(6px, 0) } 40% { clip-path: inset(30% 0 48% 0); transform: translate(-4px, 0) } 60% { clip-path: inset(82% 0 3% 0); transform: translate(5px, 0) } 80% { clip-path: inset(2% 0 88% 0); transform: translate(-2px, 0) } 100% { opacity: 0 } }
+@keyframes gl-b { 0% { opacity: .9; clip-path: inset(66% 0 12% 0); transform: translate(6px, 0) } 20% { clip-path: inset(14% 0 64% 0); transform: translate(-6px, 0) } 40% { clip-path: inset(44% 0 36% 0); transform: translate(3px, 0) } 60% { clip-path: inset(4% 0 80% 0); transform: translate(-5px, 0) } 80% { clip-path: inset(74% 0 8% 0); transform: translate(2px, 0) } 100% { opacity: 0 } }
+@keyframes gl-idle { 0%, 96%, 100% { transform: none } 97% { transform: translate(-2px, 0) skewX(-3deg) } 98.5% { transform: translate(2px, 0) } }
+@keyframes gl-a-idle { 0%, 96%, 100% { opacity: 0 } 96.5% { opacity: .85; clip-path: inset(20% 0 60% 0); transform: translate(-5px, 0) } 98% { opacity: .85; clip-path: inset(62% 0 18% 0); transform: translate(4px, 0) } 99.5% { opacity: 0 } }
+@keyframes gl-b-idle { 0%, 96%, 100% { opacity: 0 } 96.5% { opacity: .85; clip-path: inset(70% 0 8% 0); transform: translate(5px, 0) } 98% { opacity: .85; clip-path: inset(10% 0 74% 0); transform: translate(-4px, 0) } 99.5% { opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .glitch::before, .glitch::after { display: none } .caret::after { animation: none } }
