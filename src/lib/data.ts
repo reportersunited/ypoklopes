@@ -85,7 +85,7 @@ export const dateDay = (d: Date) => fmtDay.format(d).replace(',', '');
 export const dateShort = (d: Date) => fmtShort.format(d).replace('.', '');
 export const iso = (d: Date) => d.toISOString().slice(0, 10);
 
-export const hearingUrl = (h: Hearing) => `/dikasimoi/${h.id}/`;
+export const hearingUrl = (h: Hearing) => `/paratiritirio/${h.id}/`;
 export const initials = (name: string) => name.split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join('');
 
 const escHtml = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

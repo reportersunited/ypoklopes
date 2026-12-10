@@ -24,7 +24,7 @@ npm run build      # builds the final site into dist/ (with search)
 ## Adding a hearing
 Copy `src/content/hearings/_template.md` (blank) or look at `_sample.md` (every field and text feature, filled in) and copy the template to a new file in the same folder, e.g.
 `201-efeteio-1-short-title.md` (the leading number only sorts files; the rest becomes the address
-`/dikasimoi/efeteio-1-short-title/`). Fill in the fields; the instructions are inside the template.
+`/paratiritirio/efeteio-1-short-title/`). Fill in the fields; the instructions are inside the template.
 Key points keep the 1️⃣ 2️⃣ … emoji; the site styles them.
 
 People already on the People page are linked automatically when their surname appears in the text

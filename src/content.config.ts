@@ -68,6 +68,7 @@ const documents = defineCollection({
 });
 
 // The SLAPP page: one entry per document, shown from DocumentCloud.
+// files: one or two documents shown side by side (e.g. the lawsuit and the court's decision).
 // documentcloud: the document's address on documentcloud.org (any form: the www page or the embed link).
 const slapps = defineCollection({
   loader: file('./src/data/slapps.json'),
@@ -76,7 +77,7 @@ const slapps = defineCollection({
     title: z.string(),
     date: z.string().default(''),
     description: z.string().default(''),
-    documentcloud: z.string().default(''),
+    files: z.array(z.object({ label: z.string(), documentcloud: z.string().default('') })).min(1).max(2),
     links: z.array(z.object({ title: z.string(), url: z.string().url() })).default([]),
   }),
 });

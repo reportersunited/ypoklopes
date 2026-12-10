@@ -101,7 +101,7 @@ const doc = new Document({
       bullet([t('τις άδειες εξαγωγής του λογισμικού,')]),
       bullet([t('τις καταθέσεις των θυμάτων στον πρώτο βαθμό.')]),
       p('7️⃣ Ο κατηγορούμενος Γιάννης Λαβράνος ήταν παρών. Δεν έκανε δήλωση.'),
-      p([t('8️⃣ Ο Ταλ Ντίλιαν εκπροσωπήθηκε από τους συνηγόρους του. Για τη θέση του στον πρώτο βαθμό, δείτε τη '), link('δικάσιμο #10', 'https://ypoklopes.gr/dikasimoi/dikasimos-10-to-senario-ntilian-gia-tin-polisi-tou-predator-stin-elliniki-kyvernisi/'), t('.')]),
+      p([t('8️⃣ Ο Ταλ Ντίλιαν εκπροσωπήθηκε από τους συνηγόρους του. Για τη θέση του στον πρώτο βαθμό, δείτε τη '), link('δικάσιμο #10', 'https://ypoklopes.gr/paratiritirio/dikasimos-10-to-senario-ntilian-gia-tin-polisi-tou-predator-stin-elliniki-kyvernisi/'), t('.')]),
       p([link('https://x.com/reporters_gr/status/1897208002605645975', 'https://x.com/reporters_gr/status/1897208002605645975')]),
       p('9️⃣ Η δικάσιμος διήρκεσε 6 ώρες, από τις 9:00 έως τις 15:00.'),
       p('🔟 Το δικαστήριο απέρριψε αίτημα της υπεράσπισης για αναβολή.'),

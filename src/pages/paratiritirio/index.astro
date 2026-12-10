@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+import RoundTabs from '../../components/RoundTabs.astro';
+import Faces from '../../components/Faces.astro';
+import { hearings, hearingUrl, dateShort, iso, allPeople, keyFaces, ROUNDS, panel } from '../../lib/data';
+
+const all = await hearings();
+const people = await allPeople();
+const rounds = ROUNDS.map((r) => ({ ...r, items: all.filter((h) => h.data.round === r.round).reverse(), faces: keyFaces(people, r.round) }));
+const count = (n: number) => n === 0 ? 'Καμία δικάσιμος ακόμα' : n === 1 ? '1 δικάσιμος' : `${n} δικάσιμοι`;
+---
+<Base title="Σημειωματάριο δίκης" current="/paratiritirio/" description="Ρεπορτάζ και τεκμήρια για όσα έχουν συμβεί σε κάθε δικάσιμο της δίκης των υποκλοπών, στον πρώτο και στον δεύτερο βαθμό.">
+  <div class="wrap">
+    <header class="page-head">
+      <h1 class="glitch">Σημειωματάριο δίκης</h1>
+      <p>Το ypoklopes.gr θα αναρτά ρεπορτάζ και τεκμήρια για όσα έχουν συμβεί σε κάθε δικάσιμο, τόσο στον πρώτο όσο και στον δεύτερο βαθμό, αναδεικνύοντας κομβικές πτυχές από τις καταθέσεις των μαρτύρων, από την ανάγνωση κρίσιμων εγγράφων, καθώς και από τις αιτιάσεις της υποστήριξης κατηγορίας και της υπεράσπισης των κατηγορουμένων.</p>
+    </header>
+    <RoundTabs notes={Object.fromEntries(rounds.map((r) => [r.key, `${r.key === 'b' ? 'Εφετείο' : 'Πλημμελειοδικείο'} · ${count(r.items.length)}`]))}>
+    {rounds.map((r) => (
+      <section {...panel(r.key)} class="round">
+        <Faces round={r.round} {...r.faces} />
+        <h2 class="lbl rh" lang="el">Δικάσιμοι · {r.court}</h2>
+        {r.items.length === 0
+          ? <p class="empty">Οι περιλήψεις του Εφετείου θα δημοσιεύονται εδώ από την πρώτη συνεδρίαση.</p>
+          : <ol>{r.items.map((h) => (
+              <li>
+                <a href={hearingUrl(h)}>
+                  <span class="n">{String(h.data.number).padStart(2, '0')}</span>
+                  <b>{h.data.title}</b>
+                  <time datetime={iso(h.data.date)}>{dateShort(h.data.date)} {h.data.date.getFullYear()}</time>
+                </a>
+              </li>
+            ))}</ol>}
+      </section>
+    ))}
+    </RoundTabs>
+  </div>
+</Base>
+<style>
+  .round { padding-bottom: 72px }
+  .rh { margin: 0 0 8px; font-weight: 400; letter-spacing: 0 }
+  .empty { color: var(--mute) }
+  ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line) }
+  li a { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 20px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid var(--line) }
+  .n { color: var(--red); font: 400 13px var(--sans) }
+  b { font-weight: 600; font-size: 19px; line-height: 1.3 }
+  time { color: var(--mute); font: 400 12px var(--sans); text-transform: uppercase; letter-spacing: .08em; white-space: nowrap }
+  li a:hover b, li a:hover .n { color: var(--red) }
+  @media (max-width: 600px) { li a { grid-template-columns: 40px minmax(0, 1fr) } time { grid-column: 2 } b { font-size: 17px } }
+</style>

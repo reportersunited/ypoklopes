@@ -26,30 +26,37 @@ function dc(url: string) {
       </ul>
     </header>
     <ol class="docs">
-      {docs.map((d, i) => {
-        const v = dc(d.data.documentcloud);
-        return (
-          <li id={d.id}>
-            <header class="dh">
-              <span class="no">{String(i + 1).padStart(2, '0')}</span>
-              <div>
-                {(d.data.type || d.data.date) && <p class="lbl" lang="el">{[d.data.type, d.data.date].filter(Boolean).join(' · ')}</p>}
-                <h2>{d.data.title}</h2>
-                {d.data.description && <p class="sum">{d.data.description}</p>}
-              </div>
-            </header>
-            {v
-              ? <>
-                  <div class="viewer">
-                    <iframe src={v.embed} title={d.data.title} loading="lazy" allowfullscreen sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-popups-to-escape-sandbox"></iframe>
-                  </div>
-                  <p class="ln"><a href={v.page}>Άνοιγμα στο DocumentCloud ↗</a></p>
-                </>
-              : <p class="soon">&gt; Το έγγραφο θα αναρτηθεί σύντομα<span class="caret" aria-hidden="true"></span></p>}
-            {d.data.links.map((l) => <p class="ln"><a href={l.url}>{l.title} ↗</a></p>)}
-          </li>
-        );
-      })}
+      {docs.map((d, i) => (
+        <li id={d.id}>
+          <header class="dh">
+            <span class="no">{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              {(d.data.type || d.data.date) && <p class="lbl" lang="el">{[d.data.type, d.data.date].filter(Boolean).join(' · ')}</p>}
+              <h2>{d.data.title}</h2>
+              {d.data.description && <p class="sum">{d.data.description}</p>}
+            </div>
+          </header>
+          <div class:list={['panes', { two: d.data.files.length > 1 }]}>
+            {d.data.files.map((f) => {
+              const v = dc(f.documentcloud);
+              return (
+                <section class="pane">
+                  <h3 class="lbl" lang="el">{f.label}</h3>
+                  {v
+                    ? <>
+                        <div class="viewer">
+                          <iframe src={v.embed} title={`${d.data.title}: ${f.label}`} loading="lazy" allowfullscreen sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-popups-to-escape-sandbox"></iframe>
+                        </div>
+                        <p class="ln"><a href={v.page}>Άνοιγμα στο DocumentCloud ↗</a></p>
+                      </>
+                    : <p class="soon">&gt; Το έγγραφο θα αναρτηθεί σύντομα<span class="caret" aria-hidden="true"></span></p>}
+                </section>
+              );
+            })}
+          </div>
+          {d.data.links.length > 0 && <div class="rel">{d.data.links.map((l) => <p class="ln"><a href={l.url}>{l.title} ↗</a></p>)}</div>}
+        </li>
+      ))}
     </ol>
   </div>
 </Base>
@@ -63,12 +70,16 @@ function dc(url: string) {
   .dh .lbl { margin: 0 0 4px }
   h2 { font-size: 26px; margin: 0 }
   .sum { max-width: 62ch; margin: 12px 0 0; font: 400 18px/1.65 var(--serif) }
+  .panes { display: grid; gap: 28px }
+  .pane h3 { margin: 0 0 10px; font-weight: 400 }
   .viewer { border: 1px solid var(--line); background: #fff }
-  .viewer iframe { display: block; width: 100%; height: min(85vh, 900px); border: 0 }
-  .soon { margin: 0 0 12px 76px; padding: 28px 24px; border: 1px dashed var(--line); color: var(--mute); font: 400 15px var(--sans) }
+  .viewer iframe { display: block; width: 100%; height: min(82vh, 860px); border: 0 }
+  .soon { margin: 0; padding: 28px 24px; border: 1px dashed var(--line); color: var(--mute); font: 400 15px var(--sans) }
   .ln { margin: 12px 0 0; font-size: 15px }
   .ln a { border-bottom: 1px solid var(--line) }
   .ln a:hover { border-color: var(--red); color: var(--red) }
-  @media (min-width: 701px) { .viewer, .docs .ln { margin-left: 76px } }
-  @media (max-width: 700px) { .dh { grid-template-columns: 36px minmax(0, 1fr); gap: 12px } .soon { margin-left: 0 } h2 { font-size: 22px } }
+  .rel { margin-top: 20px }
+  @media (min-width: 701px) { .panes, .rel { margin-left: 76px } }
+  @media (min-width: 960px) { .panes.two { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+  @media (max-width: 700px) { .dh { grid-template-columns: 36px minmax(0, 1fr); gap: 12px } h2 { font-size: 22px } }
 </style>

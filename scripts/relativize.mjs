@@ -1,5 +1,5 @@
 // Makes a copy of the built site in which every internal link points to a real
-// file by a relative path (e.g. "/dikasimoi/" -> "../dikasimoi/index.html").
+// file by a relative path (e.g. "/paratiritirio/" -> "../paratiritirio/index.html").
 // Used only for the Claude preview, which serves files without folder indexes.
 // The real deployment uses the normal build in dist/.
 // Usage: node scripts/relativize.mjs <built dir> <out dir>

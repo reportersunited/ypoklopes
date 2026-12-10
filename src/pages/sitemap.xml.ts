@@ -3,7 +3,7 @@ import type { APIRoute } from 'astro';
 import { hearings, hearingUrl } from '../lib/data';
 
 export const GET: APIRoute = async ({ site }) => {
-  const pages = ['/', '/dikasimoi/', '/prosopa/', '/podcast/', '/archeio/', '/slapp/', '/schetika/'];
+  const pages = ['/', '/paratiritirio/', '/prosopa/', '/podcast/', '/archeio/', '/slapp/', '/schetika/'];
   const all = await hearings();
   const urls = [
     ...pages.map((p) => ({ loc: p, lastmod: '' })),

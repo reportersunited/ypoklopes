@@ -13,7 +13,7 @@ const svg = (name: string) => {
 };
 const social = site.social.filter((s) => s.url);
 const nav = [
-  ['/dikasimoi/', 'Σημειωματάριο'], ['/prosopa/', 'Πρόσωπα'], ['/podcast/', 'Podcast'], ['/archeio/', 'Ανοιχτά χαρτιά'],
+  ['/paratiritirio/', 'Σημειωματάριο'], ['/prosopa/', 'Πρόσωπα'], ['/podcast/', 'Podcast'], ['/archeio/', 'Ανοιχτά χαρτιά'],
   ['/slapp/', 'SLAPP'], ['/schetika/', 'Σχετικά'],
 ];
 const year = new Date().getFullYear();
@@ -45,6 +45,7 @@ const year = new Date().getFullYear();
     <a class="fbrand" href="/" aria-label="ypoklopes.gr, Reporters United: αρχική σελίδα"><Logo /></a>
     <nav aria-label="Υποσέλιδο">{nav.map(([href, label]) => <a href={href}>{label}</a>)}</nav>
     <p>© {year} Reporters United · Ισχύει το τεκμήριο αθωότητας για όλους τους κατηγορουμένους.</p>
+    <p class="credit">Η δημιουργία της ιστοσελίδας έγινε από το <a href="https://spoovio.com">Spoovio</a>. Το front-end αναπτύχθηκε με τη βοήθεια τεχνητής νοημοσύνης.</p>
   </div>
 </footer>
 
@@ -73,6 +74,9 @@ const year = new Date().getFullYear();
   .base nav { display: flex; flex-wrap: wrap; gap: 4px 20px }
   .base nav a { min-height: 36px; display: inline-flex; align-items: center; color: #c6c6c2; font-size: 14px }
   .base p { margin: 0 }
+  .base .credit { flex-basis: 100%; font-size: 12.5px; line-height: 1.5 }
+  .credit a { color: #c6c6c2; border-bottom: 1px solid #444 }
+  .credit a:hover { color: #fff; border-color: #fff }
   .fbrand { display: inline-grid; gap: 6px; justify-items: start; color: #fff }
   .fbrand :global(.ru-logo) { width: 120px }
   .fbrand span { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: #c6c6c2 }

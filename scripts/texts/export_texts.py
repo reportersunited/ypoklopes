@@ -29,8 +29,8 @@ ASTRO = [
     ('pages/index.astro', 'Homepage'),
     ('components/ScenePhone.astro', 'Homepage: phone screens'),
     ('components/Docket.astro', 'Homepage: hearings timeline'),
-    ('pages/dikasimoi/index.astro', 'Hearings list (Δικάσιμοι)'),
-    ('pages/dikasimoi/[slug].astro', 'Hearing page (same on every hearing)'),
+    ('pages/paratiritirio/index.astro', 'Hearings list (Δικάσιμοι)'),
+    ('pages/paratiritirio/[slug].astro', 'Hearing page (same on every hearing)'),
     ('pages/prosopa.astro', 'People (Πρόσωπα)'),
     ('pages/podcast.astro', 'Podcast'),
     ('pages/archeio.astro', 'Archive (Αρχείο)'),
@@ -221,11 +221,14 @@ def docs_rows():
 def slapp_rows():
     f = 'data/slapps.json'
     labs = [('type', 'Type (Εξώδικο, Αγωγή, Απόφαση…)'), ('title', 'Title'), ('date', 'Date'),
-            ('description', 'Description'), ('documentcloud', 'DocumentCloud link')]
+            ('description', 'Description')]
     r = []
     for i, d in enumerate(json.load(open(f'{ROOT}/{f}', encoding='utf-8'))):
         for fld, lab in labs:
             r.append(jrow(d['title'], lab, d.get(fld, ''), [i, fld], f))
+        for j, x in enumerate(d.get('files', [])):
+            r.append(jrow(d['title'], f'Document {j + 1}: label', x['label'], [i, 'files', j, 'label'], f))
+            r.append(jrow(d['title'], f'Document {j + 1}: DocumentCloud link', x['documentcloud'], [i, 'files', j, 'documentcloud'], f))
         for j, l in enumerate(d.get('links', [])):
             r.append(jrow(d['title'], f'Related article {j + 1}: title', l['title'], [i, 'links', j, 'title'], f))
     return r

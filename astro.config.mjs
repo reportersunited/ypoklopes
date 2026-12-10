@@ -9,5 +9,10 @@ export default defineConfig({
   build: { format: 'directory', assets: 'assets' },
   markdown: { remarkPlugins: [remarkPoints, remarkMedia] },
   devToolbar: { enabled: false },
+  // The hearings list moved from /dikasimoi/ to /paratiritirio/ on launch day; old links forward.
+  redirects: {
+    '/dikasimoi': '/paratiritirio',
+    '/dikasimoi/[slug]': '/paratiritirio/[slug]',
+  },
   integrations: [externalLinks()],
 });
