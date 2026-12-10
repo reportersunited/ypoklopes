@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import RoundTabs from '../components/RoundTabs.astro';
 import Faces from '../components/Faces.astro';
-import { hearings, hearingUrl, peopleIn, allPeople, linkify, GROUPS, ROUNDS, keyFaces, panel } from '../lib/data';
+import { hearings, hearingUrl, peopleIn, allPeople, linkify, GROUPS, ROUNDS, keyFaces, panel, isShown } from '../lib/data';
 import site from '../data/site.json';
 
 const all = await hearings();
@@ -18,9 +18,9 @@ const rounds = ROUNDS.map((r) => {
   const inRound = (p: (typeof people)[number]) =>
     p.data.group === 'defendants' ? true : p.data.group === 'bench' ? p.data.rounds.includes(r.round) : (appearances.get(p.id)?.length ?? 0) > 0;
   const groups = (Object.keys(GROUPS) as (keyof typeof GROUPS)[])
-    .map((g) => ({ g, label: GROUPS[g], items: people.filter((p) => p.data.group === g && inRound(p)) }))
+    .map((g) => ({ g, label: GROUPS[g], items: people.filter((p) => p.data.group === g && isShown(p) && inRound(p)) }))
     .filter((x) => x.items.length > 0);
-  const ids = new Map(people.filter(inRound).map((p) => { const id = seen.has(p.id) ? `${p.id}--${r.key}` : p.id; seen.add(p.id); return [p.id, id]; }));
+  const ids = new Map(people.filter((p) => isShown(p) && inRound(p)).map((p) => { const id = seen.has(p.id) ? `${p.id}--${r.key}` : p.id; seen.add(p.id); return [p.id, id]; }));
   return { ...r, hs, appearances, faces, groups, ids, others: groups.some((x) => !['defendants', 'bench'].includes(x.g)) };
 });
 ---
@@ -41,7 +41,7 @@ const rounds = ROUNDS.map((r) => {
               <aside class="charges">
                 <h3>Τα αδικήματα</h3>
                 <p>{site.charges.lead}</p>
-                <ul>{site.charges.items.map((c) => <li>{c}</li>)}</ul>
+                <ol class="chg">{site.charges.items.map((c) => <li>{c}</li>)}</ol>
               </aside>
             )}
             <ul>
@@ -77,7 +77,7 @@ const rounds = ROUNDS.map((r) => {
             </ul>
           </section>
         ))}
-        {!r.others && <p class="empty later">Οι συνήγοροι και οι μάρτυρες του δεύτερου βαθμού θα προστίθενται εδώ μετά από κάθε δικάσιμο.</p>}
+        {!r.others && r.key === 'b' && <p class="empty later">Οι συνήγοροι και οι μάρτυρες του δεύτερου βαθμού θα προστίθενται εδώ μετά από κάθε δικάσιμο.</p>}
       </section>
     ))}
     </RoundTabs>
@@ -109,7 +109,8 @@ const rounds = ROUNDS.map((r) => {
   .charges { margin: 14px 0 22px; padding: 20px 24px; border-left: 3px solid var(--red); background: color-mix(in srgb, var(--ink) 3%, transparent) }
   .charges h3 { margin: 0 0 6px; font-size: 16px }
   .charges p { margin: 0; max-width: 70ch; font: 400 16.5px/1.65 var(--serif) }
-  .charges ul { margin: 8px 0 0; padding-left: 1.2em; max-width: 70ch; font: 400 16.5px/1.65 var(--serif) }
+  .charges ol.chg { list-style: decimal; margin: 8px 0 0; padding-left: 1.4em; max-width: 70ch; font: 400 16.5px/1.65 var(--serif) }
+  .chg li::marker { color: var(--red); font-family: var(--sans) }
   @media (min-width: 701px) { .body { padding-left: 280px } }
   .body .lbl a { color: var(--red) }
   ol { list-style: none; margin: 0; padding: 0 }

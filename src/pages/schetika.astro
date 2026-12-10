@@ -1,14 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
 import site from '../data/site.json';
-import { hearings, allPeople, linkify } from '../lib/data';
-// Defendants' profiles, in the order of the About text.
-const order = ['Λαβράνος', 'Μπίτζιος', 'Ντίλιαν', 'Χαμού'];
-const profiles = (await allPeople()).filter((p) => p.data.group === 'defendants')
-  .sort((a, b) => order.findIndex((n) => a.data.name.includes(n)) - order.findIndex((n) => b.data.name.includes(n)));
+import { hearings } from '../lib/data';
 const count = (await hearings()).filter((h) => h.data.round === 'Αʹ βαθμός').length;
 const team: [string, string, string?][] = [
-  ['Νικόλας Λεοντόπουλος', 'Αρχισυντάκτης Reporters United'],
+  ['Νικόλας Λεοντόπουλος', 'Δημοσιογράφος Reporters United'],
   ['Θοδωρής Χονδρόγιαννος', 'Δημοσιογράφος Reporters United'],
   ['Δημήτρης Καρακώστας', 'Δημοσιογράφος Reporters United και δημιουργός του predatorgate.gr'],
   ['Spoovio', 'Δημιουργία ιστοσελίδας, εικαστικών και βίντεο', 'https://spoovio.com'],
@@ -51,14 +47,9 @@ const team: [string, string, string?][] = [
       <p>{site.status.lead} {site.status.more[0]}</p>
       {site.status.more.slice(1).map((t) => <p>{t}</p>)}
 
-      <h2>Τα προφίλ των κατηγορουμένων</h2>
-      {profiles.map((p) => (
-        <p class="profile" id={`profil-${p.id}`}><b><a href={`/prosopa/#${p.id}`}>{p.data.name}{p.data.latin && ` (${p.data.latin})`}</a>:</b> <span set:html={linkify(p.data.bio ?? p.data.role)} /></p>
-      ))}
-
       <h2>Τα αδικήματα</h2>
       <p>{site.charges.lead}</p>
-      <ul>{site.charges.items.map((c) => <li>{c}</li>)}</ul>
+      <ol class="chg">{site.charges.items.map((c) => <li>{c}</li>)}</ol>
 
       <h2>Η ομάδα του ypoklopes.gr</h2>
       <ul class="team">
@@ -85,8 +76,8 @@ const team: [string, string, string?][] = [
   .team b a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--line) }
   .team b a:hover { color: var(--red); border-color: var(--red) }
   .team span { font: 400 15px/1.5 var(--sans); color: var(--mute) }
-  .profile b a { color: inherit; text-decoration: none }
-  .profile b a:hover { color: var(--red) }
+  .chg { list-style: decimal }
+  .chg li::marker { color: var(--red); font-family: var(--sans) }
   .support { margin-top: 2.4em }
   .support a { font-family: var(--sans); font-weight: 600 }
 </style>

@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Cover from '../../components/Cover.astro';
 import { getCollection, render } from 'astro:content';
-import { hearings, hearingUrl, dateLong, dateDay, iso, peopleIn, allPeople } from '../../lib/data';
+import { hearings, hearingUrl, dateLong, dateDay, iso, peopleIn, allPeople, isShown } from '../../lib/data';
 
 export async function getStaticPaths() {
   const all = await hearings();
@@ -47,7 +47,7 @@ const d = h.data;
         {people.length > 0 && (
           <div>
             <h2 class="lbl">Πρόσωπα</h2>
-            <p>{people.map((p, i) => <>{i > 0 && ', '}<a href={`/prosopa/#${p.id}`}>{p.data.name}</a></>)}</p>
+            <p>{people.map((p, i) => <>{i > 0 && ', '}{isShown(p) ? <a href={`/prosopa/#${p.id}`}>{p.data.name}</a> : p.data.name}</>)}</p>
           </div>
         )}
         {docs.length > 0 && (

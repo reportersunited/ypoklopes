@@ -123,3 +123,6 @@ export const keyFaces = (people: PersonItem[], round: Round) => ({
 
 /** Attributes for a round's tab panel inside <RoundTabs>. */
 export const panel = (key: 'a' | 'b') => ({ role: 'tabpanel', id: `panel-${key}`, 'aria-labelledby': `vathmos-${key}`, tabindex: '-1' });
+
+/** People groups not shown on the People page yet (site.json → hiddenGroups). Remove a group there to show it. */
+export const isShown = (p: PersonItem) => !(site.hiddenGroups ?? []).includes(p.data.group);

@@ -42,11 +42,19 @@ function dc(url: string) {
               )}
             </div>
           </header>
-          <div class:list={['panes', { two: d.data.files.length > 1 }]}>
-            {d.data.files.map((f) => {
+          <div class:list={['panes', { tabs: d.data.files.length > 1 }]}>
+            {d.data.files.length > 1 && (
+              <div class="ft" role="tablist" aria-label={d.data.title}>
+                {d.data.files.map((f, j) => (
+                  <button type="button" role="tab" id={`${d.id}-t${j}`} aria-controls={`${d.id}-p${j}`} aria-selected={j === 0 ? 'true' : 'false'} tabindex={j === 0 ? 0 : -1} lang="el">{f.label}</button>
+                ))}
+              </div>
+            )}
+            {d.data.files.map((f, j) => {
               const v = dc(f.documentcloud);
+              const many = d.data.files.length > 1;
               return (
-                <section class="pane">
+                <section class="pane" id={`${d.id}-p${j}`} role={many ? 'tabpanel' : undefined} aria-labelledby={many ? `${d.id}-t${j}` : undefined}>
                   <h3 class="lbl" lang="el">{f.label}</h3>
                   {v
                     ? <>
@@ -66,6 +74,27 @@ function dc(url: string) {
     </ol>
   </div>
 </Base>
+<script is:inline>
+  // Lawsuit / decision tabs. Without JavaScript both documents show, one under the other.
+  document.querySelectorAll('.panes.tabs').forEach((box) => {
+    const tabs = [...box.querySelectorAll('[role=tab]')];
+    const panels = [...box.querySelectorAll('[role=tabpanel]')];
+    box.classList.add('js');
+    const show = (i, focus) => {
+      tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(i === j)); t.tabIndex = i === j ? 0 : -1; });
+      panels.forEach((p, j) => { p.hidden = i !== j; });
+      if (focus) tabs[i].focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => show(i));
+      t.addEventListener('keydown', (e) => {
+        const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+        if (d) { e.preventDefault(); show((i + d + tabs.length) % tabs.length, true); }
+      });
+    });
+    show(0);
+  });
+</script>
 <style>
   .page-head .intro { max-width: 58ch; margin: -4px 0 18px; padding-left: 1.2em; color: var(--mute); font-size: 19px }
   .page-head .intro li { margin-bottom: 6px }
@@ -81,6 +110,15 @@ function dc(url: string) {
   .parties dd { margin: 0 }
   .panes { display: grid; gap: 28px }
   .pane h3 { margin: 0 0 10px; font-weight: 400 }
+  .ft { display: none; gap: 0; border-bottom: 1px solid var(--line) }
+  .panes.js { gap: 0 }
+  .panes.js .ft { display: flex; margin-bottom: 16px }
+  .panes.js .pane h3 { display: none }
+  .ft button { margin: 0 24px -1px 0; padding: 10px 0; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--mute); font: 600 13px/1.3 var(--sans); text-transform: uppercase; letter-spacing: .09em; font-feature-settings: 'case'; cursor: pointer }
+  .ft button:hover { color: var(--red) }
+  .ft button[aria-selected=true] { color: var(--red); border-bottom-color: var(--red) }
+  .ft button:focus { outline: none }
+  .ft button:focus-visible { text-decoration: underline; text-underline-offset: .3em }
   .viewer { border: 1px solid var(--line); background: #fff }
   .viewer iframe { display: block; width: 100%; height: min(82vh, 860px); border: 0 }
   .soon { margin: 0; padding: 28px 24px; border: 1px dashed var(--line); color: var(--mute); font: 400 15px var(--sans) }
@@ -89,6 +127,5 @@ function dc(url: string) {
   .ln a:hover { border-color: var(--red); color: var(--red) }
   .rel { margin-top: 20px }
   @media (min-width: 701px) { .panes, .rel { margin-left: 76px } }
-  @media (min-width: 960px) { .panes.two { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
   @media (max-width: 700px) { .dh { grid-template-columns: 36px minmax(0, 1fr); gap: 12px } h2 { font-size: 22px } }
 </style>
