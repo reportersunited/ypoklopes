@@ -1,7 +1,7 @@
 // The summaries use emoji markers for their key points: 1️⃣ 2️⃣ … 🔟, 1️⃣1️⃣ 1️⃣2️⃣ …, ▪️ and 🗣️.
 // This plugin removes the emoji and tags the paragraph, so the site can style
 // the points consistently. Editors keep writing the emoji exactly as before.
-const KEYCAP = /^\s*((?:\d\uFE0F?\u20E3)+)\s*/;
+const KEYCAP = /^\s*((?:\d\uFE0F?\u20E3[ \u00A0]?)+)\s*/; // "1️⃣ 1️⃣" (with a space) counts as 11 too
 const TEN = /^\s*🔟\s*/;
 const DOT = /^\s*▪️?\s*/;
 const SPEAK = /^\s*🗣️?\s*/;
