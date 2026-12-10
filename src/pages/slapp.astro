@@ -14,15 +14,15 @@ function dc(url: string) {
   };
 }
 ---
-<Base title="SLAPP κατά του Reporters United" current="/slapp/" description="Τα εξώδικα, οι αγωγές και οι δικαστικές αποφάσεις για την έρευνα του Reporters United στο σκάνδαλο των υποκλοπών.">
+<Base title="SLAPP κατά του Reporters United" current="/slapp/" description="Τα εξώδικα, οι αγωγές και οι δικαστικές αποφάσεις για τις νομικές ενέργειες σε βάρος του Reporters United κατά την έρευνά μας στο σκάνδαλο των υποκλοπών.">
   <div class="wrap">
     <header class="page-head">
       <h1 class="glitch">SLAPP κατά του Reporters United</h1>
-      <p>Στο πλαίσιο διαφάνειας και πλήρους ενημέρωσης του κοινού, στο ypoklopes.gr θα αναρτούμε όλα τα έγγραφα που αφορούν τις εξώδικες διαμαρτυρίες και τις αγωγές κατά του Reporters United για την έρευνά μας στο σκάνδαλο των υποκλοπών:</p>
+      <p>Στο πλαίσιο διαφάνειας και πλήρους ενημέρωσης του κοινού, στο ypoklopes.gr αναρτούμε όλα τα έγγραφα που αφορούν τις εξώδικες διαμαρτυρίες και τις αγωγές κατά του Reporters United για την έρευνά μας στο σκάνδαλο των υποκλοπών:</p>
       <ul class="intro">
-        <li>τα εξώδικα από τον κ. Δημητριάδη και άλλα πρόσωπα της υπόθεσης (όπως τον Φέλιξ Μπίτζιο και την Krikel),</li>
-        <li>τα κείμενα των αγωγών του κ. Δημητριάδη σε βάρος μας (που έχουν χαρακτηριστεί SLAPP από κορυφαίες διεθνείς οργανώσεις) και</li>
-        <li>τις δικαστικές αποφάσεις που απέρριψαν κατ' ουσίαν τις αιτιάσεις του και δικαίωσαν τα ευρήματά μας για τις παρακολουθήσεις της ΕΥΠ και του Predator.</li>
+        <li>τα εξώδικα από τον Γρηγόρη Δημητριάδη και άλλα πρόσωπα της υπόθεσης (όπως τον Φέλιξ Μπίτζιο και την Krikel του Γιάννη Λαβράνου),</li>
+        <li>τα κείμενα των αγωγών του κ. Δημητριάδη σε βάρος μας (που έχουν χαρακτηριστεί ως καταχρηστικές αγωγές, SLAPP, από κορυφαίες διεθνείς οργανώσεις) και</li>
+        <li>τις δικαστικές αποφάσεις που απέρριψαν τις αιτιάσεις του και δικαίωσαν τα ευρήματά μας για τις παρακολουθήσεις της ΕΥΠ και του Predator.</li>
       </ul>
     </header>
     <ol class="docs">
@@ -31,9 +31,15 @@ function dc(url: string) {
           <header class="dh">
             <span class="no">{String(i + 1).padStart(2, '0')}</span>
             <div>
-              {(d.data.type || d.data.date) && <p class="lbl" lang="el">{[d.data.type, d.data.date].filter(Boolean).join(' · ')}</p>}
+              {(d.data.type || d.data.date) && <p class="lbl" lang="el">{[d.data.type, d.data.date && `Παραλαβή ${d.data.date}`].filter(Boolean).join(' · ')}</p>}
               <h2>{d.data.title}</h2>
               {d.data.description && <p class="sum">{d.data.description}</p>}
+              {(d.data.plaintiff || d.data.defendants) && (
+                <dl class="parties">
+                  {d.data.plaintiff && <><dt class="lbl" lang="el">Ενάγων</dt><dd>{d.data.plaintiff}</dd></>}
+                  {d.data.defendants && <><dt class="lbl" lang="el">Εναγόμενοι</dt><dd>{d.data.defendants}</dd></>}
+                </dl>
+              )}
             </div>
           </header>
           <div class:list={['panes', { two: d.data.files.length > 1 }]}>
@@ -70,6 +76,9 @@ function dc(url: string) {
   .dh .lbl { margin: 0 0 4px }
   h2 { font-size: 26px; margin: 0 }
   .sum { max-width: 62ch; margin: 12px 0 0; font: 400 18px/1.65 var(--serif) }
+  .parties { display: grid; grid-template-columns: max-content minmax(0, 62ch); gap: 6px 16px; margin: 16px 0 0; font: 400 15px/1.55 var(--sans) }
+  .parties dt { margin: 0; padding-top: 3px; font-size: 11px }
+  .parties dd { margin: 0 }
   .panes { display: grid; gap: 28px }
   .pane h3 { margin: 0 0 10px; font-weight: 400 }
   .viewer { border: 1px solid var(--line); background: #fff }

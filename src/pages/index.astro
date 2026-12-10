@@ -32,8 +32,11 @@ const scenes = [
   { id: 'efeteio', name: 'Εφετείο', x: -0.55, z: 9.6, ry: 0.24, screen: 'appeal', bg: 'radial-gradient(60% 70% at 20% 50%, #18256f 0%, transparent 70%), radial-gradient(40% 50% at 100% 0%, #47110b 0%, transparent 70%), #121212' },
   { id: 'teleutaia', name: 'Τελευταία δικάσιμος', x: 0.55, z: 10.5, ry: -0.22, screen: 'listen', bg: 'radial-gradient(60% 70% at 85% 60%, #2e110e 0%, transparent 70%), #121212' },
   { id: 'prosopa', name: 'Πρόσωπα', x: 0.55, z: 8.4, ry: -0.2, screen: 'contacts', bg: 'radial-gradient(70% 60% at 90% 100%, #56130c 0%, transparent 70%), radial-gradient(50% 50% at 10% 0%, #141b42 0%, transparent 70%), #121212' },
-  { id: 'archeio', name: 'Ανοιχτά χαρτιά, SLAPP, Podcast', x: 0.55, z: 8.4, ry: -0.2, screen: 'none', bg: 'radial-gradient(60% 60% at 50% 50%, #1d1b19 0%, #121212 100%)' },
+  { id: 'archeio', name: 'Έγγραφα, SLAPP, Πόντκαστ', x: 0.55, z: 8.4, ry: -0.2, screen: 'none', bg: 'radial-gradient(60% 60% at 50% 50%, #1d1b19 0%, #121212 100%)' },
 ];
+const nOf = (t: string) => slapps.filter((d) => d.data.type === t).length;
+const slappCount = [[nOf('Αγωγή'), 'αγωγή', 'αγωγές'], [nOf('Εξώδικο'), 'εξώδικο', 'εξώδικα']]
+  .filter(([n]) => n).map(([n, one, many]) => `${n} ${n === 1 ? one : many}`).join(', ');
 const contacts = JSON.stringify(defendants.map((p) => ({ name: p.data.name, sub: p.data.short ?? '', label: p.data.label ?? 'Κατηγορούμενος', avatar: p.data.avatar || undefined })));
 const sc = (i: number) => ({ id: scenes[i].id, 'data-scene': '', 'data-x': scenes[i].x, 'data-z': scenes[i].z, 'data-ry': scenes[i].ry, 'data-screen': scenes[i].screen, ...(scenes[i].screen === 'contacts' ? { 'data-contacts': contacts } : {}) });
 ---
@@ -106,7 +109,7 @@ const sc = (i: number) => ({ id: scenes[i].id, 'data-scene': '', 'data-x': scene
         <ul class="names">
           {defendants.map((p) => <li class="r"><a class="nm glitch" href={`/prosopa/#${p.id}`}>{p.data.name}</a></li>)}
         </ul>
-        <p class="lead r">Οι τέσσερις κατηγορούμενοι. Και η εισαγγελία, οι συνήγοροι, {witnesses} μάρτυρες.</p>
+        <p class="lead r">Οι τέσσερις κατηγορούμενοι. Η έδρα. Η πολιτική αγωγή. Οι συνήγοροι.</p>
         <a class="arrow r" href="/prosopa/">Όλα τα πρόσωπα</a>
       </div>
     </section>
@@ -114,9 +117,9 @@ const sc = (i: number) => ({ id: scenes[i].id, 'data-scene': '', 'data-x': scene
     <section {...sc(6)} class="scene">
       <div class="in wide">
         <ul class="links">
-          <li class="r"><a href="/archeio/"><span class="k">Ανοιχτά χαρτιά · {docs.length} έγγραφα</span><b>Τα έγγραφα της υπόθεσης</b></a></li>
-          <li class="r"><a href="/slapp/"><span class="k">SLAPP · {slapps.length} αγωγές</span><b>Οι αγωγές κατά του Reporters United</b></a></li>
-          <li class="r"><a href="/podcast/"><span class="k">Podcast · {episodes.length} επεισόδια</span><b>Η δίκη σε ηχητικά επεισόδια</b></a></li>
+          <li class="r"><a href="/archeio/"><span class="k">Έγγραφα · {docs.length} ντοκουμέντα</span><b>Τα έγγραφα της υπόθεσης</b></a></li>
+          <li class="r"><a href="/slapp/"><span class="k">SLAPP · {slappCount}</span><b>Οι αγωγές κατά του Reporters United</b></a></li>
+          <li class="r"><a href="/podcast/"><span class="k">Πόντκαστ · {episodes.length} επεισόδια</span><b>Η δίκη σε ηχητικά επεισόδια</b></a></li>
           <li class="r"><a href={site.support}><span class="k">Reporters United</span><b>Στήριξε την ανεξάρτητη δημοσιογραφία</b></a></li>
         </ul>
       </div>

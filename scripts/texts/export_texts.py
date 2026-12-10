@@ -183,7 +183,8 @@ def site_rows():
         jrow('Homepage: appeal scene', 'Accordion title', s['status']['question'], ['status', 'question'], f),
         jrow('Homepage: appeal scene', 'Visible sentence', s['status']['lead'], ['status', 'lead'], f),
         *[jrow('Homepage: appeal scene', f'Accordion text, paragraph {i + 1}', t, ['status', 'more', i], f) for i, t in enumerate(s['status']['more'])],
-        jrow('People page and About', 'Τα αδικήματα', s['charges'], ['charges'], f),
+        jrow('People page and About', 'Τα αδικήματα: lead', s['charges']['lead'], ['charges', 'lead'], f),
+        *[jrow('People page and About', f'Τα αδικήματα: {i + 1}', t, ['charges', 'items', i], f) for i, t in enumerate(s['charges']['items'])],
         jrow('Links', 'Support page (Στήριξε)', s['support'], ['support'], f),
         jrow('Links', 'Investigation page', s['investigation'], ['investigation'], f),
     ]
@@ -220,8 +221,8 @@ def docs_rows():
 
 def slapp_rows():
     f = 'data/slapps.json'
-    labs = [('type', 'Type (Εξώδικο, Αγωγή, Απόφαση…)'), ('title', 'Title'), ('date', 'Date'),
-            ('description', 'Description')]
+    labs = [('type', 'Type (Εξώδικο, Αγωγή, Απόφαση…)'), ('title', 'Title'), ('date', 'Received (Παραλαβή)'),
+            ('plaintiff', 'Plaintiff (Ενάγων)'), ('defendants', 'Defendants (Εναγόμενοι)'), ('description', 'Description')]
     r = []
     for i, d in enumerate(json.load(open(f'{ROOT}/{f}', encoding='utf-8'))):
         for fld, lab in labs:
@@ -346,7 +347,7 @@ def build():
         ('Hearing texts', 'HT', body, 'The full text of each hearing, one paragraph per row'),
         ('Podcast', 'PO', podcast_rows(), 'Episode titles, descriptions and credits'),
         ('Archive', 'AR', docs_rows(), 'DocumentCloud documents'),
-        ('SLAPP', 'SL', slapp_rows(), 'The four SLAPP documents and their DocumentCloud links'),
+        ('SLAPP', 'SL', slapp_rows(), 'The SLAPP documents and their DocumentCloud links'),
     ]
     for name, prefix, rows, _ in tabs:
         sheet(wb, name, prefix, rows, manifest)

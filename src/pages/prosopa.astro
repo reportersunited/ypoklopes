@@ -40,7 +40,8 @@ const rounds = ROUNDS.map((r) => {
             {x.g === 'defendants' && (
               <aside class="charges">
                 <h3>Τα αδικήματα</h3>
-                <p>{site.charges}</p>
+                <p>{site.charges.lead}</p>
+                <ul>{site.charges.items.map((c) => <li>{c}</li>)}</ul>
               </aside>
             )}
             <ul>
@@ -51,7 +52,7 @@ const rounds = ROUNDS.map((r) => {
                   <li id={r.ids.get(p.id)}>
                     <details open={p.data.bio ? true : undefined}>
                       <summary>
-                        <b>{p.data.name}{p.data.latin && <span class="lat">{p.data.latin}</span>}</b>
+                        <b>{p.data.name}</b>
                         <span class="role">{p.data.bio ? '' : p.data.role}</span>
                         <span class="cnt">{hs.length || ''}</span>
                       </summary>
@@ -65,7 +66,7 @@ const rounds = ROUNDS.map((r) => {
                             </>
                           );
                           return p.data.bio
-                            ? hs.length > 0 && <details class="hs"><summary class="lbl">Στο Σημειωματάριο · {hs.length} δικάσιμοι</summary>{list}</details>
+                            ? hs.length > 0 && <details class="hs"><summary class="lbl">Στο Παρατηρητήριο · {hs.length} δικάσιμοι</summary>{list}</details>
                             : list;
                         })()}
                       </div>
@@ -108,6 +109,7 @@ const rounds = ROUNDS.map((r) => {
   .charges { margin: 14px 0 22px; padding: 20px 24px; border-left: 3px solid var(--red); background: color-mix(in srgb, var(--ink) 3%, transparent) }
   .charges h3 { margin: 0 0 6px; font-size: 16px }
   .charges p { margin: 0; max-width: 70ch; font: 400 16.5px/1.65 var(--serif) }
+  .charges ul { margin: 8px 0 0; padding-left: 1.2em; max-width: 70ch; font: 400 16.5px/1.65 var(--serif) }
   @media (min-width: 701px) { .body { padding-left: 280px } }
   .body .lbl a { color: var(--red) }
   ol { list-style: none; margin: 0; padding: 0 }

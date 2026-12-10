@@ -70,8 +70,8 @@ export function peopleIn(h: Hearing, people: PersonItem[]): PersonItem[] {
 export const GROUPS: Record<Person['data']['group'], string> = {
   defendants: 'Κατηγορούμενοι',
   bench: 'Δικαστική έδρα',
-  prosecution: 'Εισαγγελία',
-  'victims-lawyers': 'Συνήγοροι θυμάτων',
+  prosecution: 'Εισαγγελία Αρείου Πάγου',
+  'victims-lawyers': 'Συνήγοροι θυμάτων παρακολούθησης',
   'defence-lawyers': 'Συνήγοροι υπεράσπισης',
   witnesses: 'Μάρτυρες',
 };

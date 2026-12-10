@@ -7,18 +7,18 @@ const df = new Intl.DateTimeFormat('el-GR', { day: 'numeric', month: 'long', yea
 const list = [...episodes].sort((a, b) => b.number - a.number);
 const tones = ['red', 'blue', 'black'] as const;
 ---
-<Base title="Podcast" current="/podcast/" description="Το podcast του Reporters United για τη δίκη των υποκλοπών με το Predator.">
+<Base title="Πόντκαστ" current="/podcast/" description="Τα πόντκαστ του Reporters United για τη δίκη των υποκλοπών">
   <div class="wrap">
     <header class="page-head">
-      <h1 class="glitch">Podcast</h1>
-      <p>Η δίκη των υποκλοπών σε ηχητικά επεισόδια: όσα ακούστηκαν στην αίθουσα, όσα δεν ειπώθηκαν, και τι σημαίνουν.</p>
+      <h1 class="glitch">Πόντκαστ</h1>
+      <p>Σημαντικές στιγμές από τη δίκη των υποκλοπών σε πόντκαστ</p>
     </header>
 
     <ol class="eps">
       {list.map((e) => {
         return (
           <li class="ep" id={e.id}>
-            <div class="cv"><Cover no={e.number} label="Reporters United · Podcast" tone={tones[(e.number - 1) % tones.length]} /></div>
+            <div class="cv"><Cover no={e.number} label="Reporters United · Πόντκαστ" tone={tones[(e.number - 1) % tones.length]} /></div>
             <div class="txt">
               <p class="lbl">Επεισόδιο {e.number} · <time datetime={e.date}>{df.format(new Date(e.date))}</time> · {e.minutes} λεπτά</p>
               <h2>{e.title}</h2>

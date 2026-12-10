@@ -24,7 +24,7 @@ const d = h.data;
 <Base title={d.seoTitle || `Δικάσιμος #${d.number}: ${d.title}`} description={d.seoDescription || d.excerpt.slice(0, 160)} current="/paratiritirio/">
   <article class="wrap">
     <header class="ah">
-      <p class="lbl prompt caret"><a href="/paratiritirio/">Σημειωματάριο</a> / {d.round} / #{d.number}</p>
+      <p class="lbl prompt caret"><a href="/paratiritirio/">Παρατηρητήριο</a> / {d.round} / #{d.number}</p>
       <div class="hc"><Cover no={d.number} label={dateLong(d.date)} tone={d.number % 2 ? 'red' : 'blue'} wide /></div>
       <h1 class="glitch">{d.title}</h1>
       <p class="lbl meta"><time class="sr" datetime={iso(d.date)}>{dateLong(d.date)}</time>{d.location && <>{d.location}<br /></>}{d.authors.length > 0 && <>Ρεπορτάζ: {d.authors.join(', ')}</>}</p>

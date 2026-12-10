@@ -17,10 +17,10 @@ interface Props { title?: string; description?: string; current?: string; home?:
 const { title, description = site.description, current = '', home = false } = Astro.props;
 const full = title ? `${title} · ${site.title}` : site.title;
 const nav = [
-  ['/paratiritirio/', 'Σημειωματάριο'],
+  ['/paratiritirio/', 'Παρατηρητήριο'],
   ['/prosopa/', 'Πρόσωπα'],
-  ['/podcast/', 'Podcast'],
-  ['/archeio/', 'Ανοιχτά χαρτιά'],
+  ['/podcast/', 'Πόντκαστ'],
+  ['/archeio/', 'Έγγραφα'],
   ['/slapp/', 'SLAPP'],
   ['/schetika/', 'Σχετικά'],
 ];

@@ -13,7 +13,7 @@ const svg = (name: string) => {
 };
 const social = site.social.filter((s) => s.url);
 const nav = [
-  ['/paratiritirio/', 'Σημειωματάριο'], ['/prosopa/', 'Πρόσωπα'], ['/podcast/', 'Podcast'], ['/archeio/', 'Ανοιχτά χαρτιά'],
+  ['/paratiritirio/', 'Παρατηρητήριο'], ['/prosopa/', 'Πρόσωπα'], ['/podcast/', 'Πόντκαστ'], ['/archeio/', 'Έγγραφα'],
   ['/slapp/', 'SLAPP'], ['/schetika/', 'Σχετικά'],
 ];
 const year = new Date().getFullYear();
@@ -22,14 +22,14 @@ const year = new Date().getFullYear();
   <div class="fw top">
     <section class="support">
       <h2><span class="hl">Στήριξε</span> το Reporters United</h2>
-      <p>Είμαστε σε κάθε δικάσιμο χάρη στους αναγνώστες μας. Η ανεξάρτητη δημοσιογραφία κοστίζει· η σιωπή κοστίζει περισσότερο.</p>
+      <p>Χάρη στη στήριξη των αναγνωστριών και των αναγνωστών μας, το Reporters United βρίσκεται σε κάθε δικάσιμο της δίκης των υποκλοπών. Αν θέλεις να συνεχίσουμε το ρεπορτάζ μας και την κάλυψη των δικαστικών εξελίξεων, στήριξέ μας με μια μηνιαία συνδρομή, όσο μικρή κι αν είναι, στο reportersunited.gr.</p>
       <a class="sbtn" href={site.support}>Στήριξέ μας</a>
     </section>
 
     <!-- Newsletter: a link to Brevo's hosted sign-up page (opens in a new tab). -->
     <section class="news" aria-labelledby="nl-h">
       <h2 id="nl-h" class="prompt">Newsletter</h2>
-      <p>Εγγραφή στο newsletter του Reporters United.</p>
+      <p>Εγγραφή στο newsletter του Reporters United</p>
       <a class="nl-btn" href={nl.url}>Εγγραφή <span aria-hidden="true">↗</span></a>
     </section>
   </div>

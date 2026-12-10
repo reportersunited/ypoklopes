@@ -75,7 +75,9 @@ const slapps = defineCollection({
   schema: z.object({
     type: z.string().default(''),          // Εξώδικο, Αγωγή, Απόφαση…
     title: z.string(),
-    date: z.string().default(''),
+    date: z.string().default(''),         // date received
+    plaintiff: z.string().default(''),
+    defendants: z.string().default(''),
     description: z.string().default(''),
     files: z.array(z.object({ label: z.string(), documentcloud: z.string().default('') })).min(1).max(2),
     links: z.array(z.object({ title: z.string(), url: z.string().url() })).default([]),
