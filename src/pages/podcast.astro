@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import episodes from '../data/podcasts.json';
 import Cover from '../components/Cover.astro';
+import { linkify } from '../lib/data';
 
 const df = new Intl.DateTimeFormat('el-GR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Athens' });
 const list = [...episodes].sort((a, b) => b.number - a.number);
@@ -23,7 +24,7 @@ const tones = ['red', 'blue', 'black'] as const;
               <p class="lbl">Επεισόδιο {e.number} · <time datetime={e.date}>{df.format(new Date(e.date))}</time> · {e.minutes} λεπτά</p>
               <h2>{e.title}</h2>
               <p class="desc">{e.description}</p>
-              {e.credits && <p class="lbl">{e.credits}</p>}
+              {e.credits && <p class="lbl credit" set:html={linkify(e.credits)} />}
               <p class="listen">
                 <span class="lbl">Ακούστε στο</span>
                 <a href={`https://open.spotify.com/episode/${e.spotify}`}>Spotify <span aria-hidden="true">↗</span></a>
@@ -48,4 +49,6 @@ const tones = ['red', 'blue', 'black'] as const;
   .listen a:hover { background: var(--ink); color: var(--bg) }
   .listen a span { font-weight: 400 }
   @media (max-width: 700px) { .ep { grid-template-columns: minmax(0, 1fr); gap: 24px } .cv { width: 200px } }
+  .credit a { color: inherit; border-bottom: 1px solid currentColor }
+  .credit a:hover { color: var(--red) }
 </style>
