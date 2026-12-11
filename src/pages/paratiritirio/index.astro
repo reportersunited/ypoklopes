@@ -26,7 +26,7 @@ const count = (n: number) => n === 0 ? 'Καμία δικάσιμος ακόμα
               <li>
                 <a href={hearingUrl(h)}>
                   <span class="n">{String(h.data.number).padStart(2, '0')}</span>
-                  <b>{h.data.title}{h.data.preliminary && <span class="onair"><i aria-hidden="true"></i>Σε εξέλιξη</span>}</b>
+                  <b>{h.data.title}{(h.data.inProgress ?? h.data.preliminary) && <span class="onair"><i aria-hidden="true"></i>Σε εξέλιξη</span>}</b>
                   <time datetime={iso(h.data.date)}>{dateShort(h.data.date)} {h.data.date.getFullYear()}</time>
                 </a>
               </li>

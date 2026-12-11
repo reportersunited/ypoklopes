@@ -28,6 +28,8 @@ const hearings = defineCollection({
     // true = the text is the first highlights from the courtroom; the full analysis follows later.
     // Remove it (or set false) when the analysis replaces the highlights.
     preliminary: z.boolean().default(false),
+    // The red "Σε εξέλιξη" label; shown with a first update unless set to false (e.g. once the day's session is over).
+    inProgress: z.boolean().optional(),
     // People who appear for the first time in this hearing. They are added to the People page automatically.
     newPeople: z.array(z.object({
       name: z.string(),
