@@ -86,7 +86,7 @@ const sc = (i: number) => ({ id: scenes[i].id, 'data-scene': '', 'data-x': scene
       <div class="in">
         <p class="k r prompt type">Βʹ βαθμός · Τώρα</p>
         <h2 class="big r glitch"><span class="hl blue">Εφετείο</span>.</h2>
-        <p class="lead r">{site.status.lead}{up ? ` Επόμενη δικάσιμος: ${dateLong(new Date(up.date))}${up.time ? `, ώρα ${up.time}` : ''}.` : ''}{r2.length ? ` ${r2.length} δικάσιμοι έως τώρα.` : ''}</p>
+        <p class="lead r">{site.status.lead}{up ? ` Επόμενη δικάσιμος: ${dateLong(new Date(up.date))}${up.time ? `, ώρα ${up.time}` : ''}.` : ''}{r2.length ? ` ${r2.length} ${r2.length === 1 ? 'δικάσιμος' : 'δικάσιμοι'} έως τώρα.` : ''}</p>
         <details class="status r">
           <summary>{site.status.question}</summary>
           <div class="more">{site.status.more.map((t) => <p>{t}</p>)}</div>
