@@ -25,6 +25,9 @@ const hearings = defineCollection({
       place: z.string().default(''),
       note: z.string().default(''),
     }).optional(),
+    // true = the text is the first highlights from the courtroom; the full analysis follows later.
+    // Remove it (or set false) when the analysis replaces the highlights.
+    preliminary: z.boolean().default(false),
     // People who appear for the first time in this hearing. They are added to the People page automatically.
     newPeople: z.array(z.object({
       name: z.string(),

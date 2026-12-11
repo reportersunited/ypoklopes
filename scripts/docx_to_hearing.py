@@ -303,6 +303,8 @@ def convert(path, out_dir):
     fm = ['---', f'number: {number}', f'round: {q(rnd)}', f'date: {dt.isoformat() if dt else ""}', f'title: {q(title)}',
           f'excerpt: {q(field("περιληψ"))}', f'authors: {q(authors)}', f'location: {q(field("τοπος", "τοποθεσ"))}',
           f'seoTitle: {q(field("τιτλος για", exclude=None))}', f'seoDescription: {q(field("περιγραφη", exclude=None))}']
+    if field('πρωτη ενημερ').lower().startswith('ναι'):
+        fm.append('preliminary: true')
     fm.append('documents:' + (''.join(f'\n  - {q(u)}' for u in docs) if docs else ' []'))
     fm += next_yaml(nxt)
     if new:
