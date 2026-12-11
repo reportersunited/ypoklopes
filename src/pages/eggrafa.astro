@@ -78,6 +78,10 @@ function dc(url: string) {
   dlg.querySelector('.x')!.addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
   dlg.addEventListener('close', () => { frame.src = 'about:blank'; });
+
+  // A link to a row (/eggrafa/#id), e.g. from a hearing post, opens that document straight away.
+  const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (target) target.querySelector<HTMLAnchorElement>('a.open[data-embed]')?.click();
 </script>
 <style>
   /* A dark table: black and dark grey rows, in both light and dark mode */
@@ -96,6 +100,7 @@ function dc(url: string) {
   .go { width: 1%; text-align: right !important }
   .btn { display: inline-block; padding: 9px 16px; border: 1px solid #6b6b67; color: #fff; font-size: 14px; font-weight: 600; white-space: nowrap }
   .btn:hover { background: var(--red); border-color: var(--red); color: #fff }
+  .docs tbody tr:target td { background: #3a1511 }
   .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0) }
 
   .viewer { width: min(1040px, 94vw); height: min(92vh, 1100px); max-width: none; max-height: none; padding: 0; border: 0; background: #121212; color: #fff; box-shadow: 0 30px 80px rgb(0 0 0 / .5) }
