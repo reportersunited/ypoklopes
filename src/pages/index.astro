@@ -20,6 +20,8 @@ const slapps = await getCollection('slapps');
 const mf = new Intl.DateTimeFormat('el-GR', { month: 'long', year: 'numeric', timeZone: 'Europe/Athens' });
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const span = `${cap(mf.format(r1[0].data.date))} – ${cap(mf.format(r1.at(-1)!.data.date))}`;
+// The appeal is still running, so its span stays open.
+const span2 = r2.length ? `${cap(mf.format(r2[0].data.date))} – …` : '';
 const words = latest.data.excerpt.split(/\s+/);
 const teaser = words.length > 40 ? words.slice(0, 40).join(' ') + '…' : latest.data.excerpt;
 
@@ -66,10 +68,11 @@ const sc = (i: number) => ({ id: scenes[i].id, 'data-scene': '', 'data-x': scene
 
     <section {...sc(1)} class="scene">
       <div class="in wide">
-        <p class="k r prompt type">Αʹ βαθμός · {span}</p>
-        <p class="huge r"><span class="hl" data-count={r1.length}>{r1.length}</span></p>
+        <p class="k r prompt type rounds">Αʹ βαθμός · {span}</p>
+        {span2 && <p class="k r prompt rounds r2">Βʹ βαθμός · {span2}</p>}
+        <p class="huge r"><span class="hl" data-count={all.length}>{all.length}</span></p>
         <p class="lead r">δικάσιμοι, καταγεγραμμένες μία προς μία.</p>
-        <div class="r docket"><Docket items={r1} /></div>
+        <div class="r docket"><Docket items={all} /></div>
         <a class="arrow r" href="/paratiritirio/">Όλες οι δικάσιμοι</a>
       </div>
     </section>
@@ -155,6 +158,8 @@ const sc = (i: number) => ({ id: scenes[i].id, 'data-scene': '', 'data-x': scene
   .right { justify-content: flex-end }
   .k { font: 400 12.5px/1.5 var(--sans); text-transform: uppercase; letter-spacing: .1em; color: #b5b5b0; margin: 0 0 20px; display: block; min-height: 1.5em }
   .k.dark { color: #6d685f }
+  .k.rounds { margin-bottom: 4px }
+  .k.rounds + .huge, .k.r2 { margin-bottom: 20px }
   h1 { font-size: clamp(40px, 6.4vw, 76px); margin: 0 0 24px }
   .big { font-size: clamp(38px, 5.6vw, 68px) }
   h2 a:hover { color: var(--red) }
