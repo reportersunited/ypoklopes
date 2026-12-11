@@ -13,11 +13,12 @@ import Footer from '../components/Footer.astro';
 import Logo from '../components/Logo.astro';
 import NextBadge from '../components/NextBadge.astro';
 
-interface Props { title?: string; description?: string; current?: string; home?: boolean }
-const { title, description = site.description, current = '', home = false } = Astro.props;
+interface Props { title?: string; description?: string; current?: string; home?: boolean; og?: string }
+const { title, description = site.description, current = '', home = false, og } = Astro.props;
 const full = title ? `${title} · ${site.title}` : site.title;
-// Social media card (public/og.jpg, 1200×630). Always the live address, so previews work wherever the link is shared.
-const ogImage = 'https://ypoklopes.gr/og.jpg';
+// Social media card, 1200×630. Hearings and main pages have their own (src/pages/og/[name].jpg.ts);
+// the homepage and anything else use public/og.jpg. Always the live address, so previews work wherever the link is shared.
+const ogImage = `https://ypoklopes.gr${og ?? '/og.jpg'}`;
 const nav = [
   ['/paratiritirio/', 'Παρατηρητήριο'],
   ['/prosopa/', 'Πρόσωπα'],

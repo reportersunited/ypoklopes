@@ -21,7 +21,7 @@ const people = peopleIn(h, await allPeople());
 const docs = (await getCollection('documents')).filter((d) => (h.data.round === 'Αʹ βαθμός' && d.data.hearings.includes(h.data.number)) || h.data.documents.includes(d.data.url));
 const d = h.data;
 ---
-<Base title={d.seoTitle || `Δικάσιμος #${d.number}: ${d.title}`} description={d.seoDescription || d.excerpt.slice(0, 160)} current="/paratiritirio/">
+<Base og={`/og/${h.id}.jpg`} title={d.seoTitle || `Δικάσιμος #${d.number}: ${d.title}`} description={d.seoDescription || d.excerpt.slice(0, 160)} current="/paratiritirio/">
   <article class="wrap">
     <header class="ah">
       <p class="lbl prompt caret"><a href="/paratiritirio/">Παρατηρητήριο</a> / {d.round} / #{d.number}{d.preliminary && <span class="onair"><i aria-hidden="true"></i>Σε εξέλιξη</span>}</p>

@@ -9,7 +9,7 @@ const people = await allPeople();
 const rounds = ROUNDS.map((r) => ({ ...r, items: all.filter((h) => h.data.round === r.round).reverse(), faces: keyFaces(people, r.round) }));
 const count = (n: number) => n === 0 ? 'Καμία δικάσιμος ακόμα' : n === 1 ? '1 δικάσιμος' : `${n} δικάσιμοι`;
 ---
-<Base title="Παρατηρητήριο δίκης" current="/paratiritirio/" description="Ρεπορτάζ και τεκμήρια για όσα έχουν συμβεί σε κάθε δικάσιμο της δίκης των υποκλοπών, στον πρώτο και στον δεύτερο βαθμό.">
+<Base og="/og/paratiritirio.jpg" title="Παρατηρητήριο δίκης" current="/paratiritirio/" description="Ρεπορτάζ και τεκμήρια για όσα έχουν συμβεί σε κάθε δικάσιμο της δίκης των υποκλοπών, στον πρώτο και στον δεύτερο βαθμό.">
   <div class="wrap">
     <header class="page-head">
       <h1 class="glitch">Παρατηρητήριο δίκης</h1>
