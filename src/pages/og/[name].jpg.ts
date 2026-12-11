@@ -7,7 +7,7 @@ export const PAGES: Record<string, string> = {
   paratiritirio: 'Παρατηρητήριο',
   prosopa: 'Πρόσωπα',
   podcast: 'Πόντκαστ',
-  archeio: 'Έγγραφα',
+  eggrafa: 'Έγγραφα',
   slapp: 'SLAPP',
   schetika: 'Σχετικά',
 };

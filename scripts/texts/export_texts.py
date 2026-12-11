@@ -33,7 +33,7 @@ ASTRO = [
     ('pages/paratiritirio/[slug].astro', 'Hearing page (same on every hearing)'),
     ('pages/prosopa.astro', 'People (Πρόσωπα)'),
     ('pages/podcast.astro', 'Podcast'),
-    ('pages/archeio.astro', 'Archive (Αρχείο)'),
+    ('pages/eggrafa.astro', 'Documents (Έγγραφα)'),
     ('pages/slapp.astro', 'SLAPP'),
     ('pages/schetika.astro', 'About (Σχετικά)'),
     ('pages/404.astro', 'Page not found (404)'),

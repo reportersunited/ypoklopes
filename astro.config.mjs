@@ -13,6 +13,8 @@ export default defineConfig({
   redirects: {
     '/dikasimoi': '/paratiritirio',
     '/dikasimoi/[slug]': '/paratiritirio/[slug]',
+    // The documents page moved from /archeio/ to /eggrafa/.
+    '/archeio': '/eggrafa',
   },
   integrations: [externalLinks()],
 });

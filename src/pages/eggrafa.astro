@@ -1,0 +1,128 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { hearings, hearingUrl } from '../lib/data';
+
+const docs = await getCollection('documents');
+const all = await hearings();
+const hearingOf = (n: number, round: string) => all.find((x) => x.data.number === n && x.data.round === round);
+// Any DocumentCloud address (www page, old .html page or embed link) → embed address and public page.
+function dc(url: string) {
+  const m = url.trim().match(/documentcloud\.org\/documents\/(\d+)(-[^/?#.]*)?/);
+  if (!m) return null;
+  const doc = m[1] + (m[2] ?? '');
+  return { embed: `https://embed.documentcloud.org/documents/${doc}/?embed=1&responsive=1&title=0`, page: `https://www.documentcloud.org/documents/${doc}` };
+}
+---
+<Base og="/og/eggrafa.jpg" title="Έγγραφα" current="/eggrafa/" description="Ανοιχτή βάση δεδομένων με έγγραφα, τεκμήρια και ντοκουμέντα για τη δίκη και την υπόθεση των υποκλοπών.">
+  <div class="wrap">
+    <header class="page-head">
+      <h1 class="glitch">Έγγραφα</h1>
+      <p>Το ypoklopes.gr θα διαθέτει μια ανοιχτή βάση δεδομένων με σημαντικά έγγραφα, τεκμήρια και ντοκουμέντα που αφορούν τόσο τη δίκη όσο και συνολικότερα την υπόθεση των υποκλοπών - ορισμένα εκ των οποίων αδημοσίευτα ώς τώρα. Η βάση θα ανανεώνεται συνεχώς κατά την πρόοδο της δίκης.</p>
+    </header>
+
+    <table class="docs">
+      <thead>
+        <tr><th class="n">#</th><th>Έγγραφο</th><th>Τύπος</th><th>Ημερομηνία</th><th>Δικάσιμοι</th><th><span class="vh">Προβολή</span></th></tr>
+      </thead>
+      <tbody>
+        {docs.map((d, i) => {
+          const v = dc(d.data.url);
+          return (
+            <tr id={d.id}>
+              <td class="n">{String(i + 1).padStart(2, '0')}</td>
+              <td class="doc">
+                {v
+                  ? <a class="open tt" href={v.page} data-embed={v.embed} data-title={d.data.title} data-meta={`${d.data.type} · ${d.data.date}`}>{d.data.title}</a>
+                  : <a class="tt" href={d.data.url}>{d.data.title}</a>}
+              </td>
+              <td class="ty" data-l="Τύπος">{d.data.type}</td>
+              <td class="dt" data-l="Ημερομηνία">{d.data.date}</td>
+              <td class="hs" data-l="Δικάσιμοι">{d.data.hearings.length ? d.data.hearings.map((n, k) => { const h = hearingOf(n, d.data.round); const t = `${d.data.round === 'Βʹ βαθμός' ? 'Βʹ ' : ''}#${n}`; return <>{k > 0 && ', '}{h ? <a href={hearingUrl(h)}>{t}</a> : t}</>; }) : '–'}</td>
+              <td class="go">
+                {v
+                  ? <a class="open btn" href={v.page} data-embed={v.embed} data-title={d.data.title} data-meta={`${d.data.type} · ${d.data.date}`}>Προβολή</a>
+                  : <a class="btn" href={d.data.url}>Άνοιγμα ↗</a>}
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+
+  <dialog class="viewer" aria-labelledby="dv-t">
+    <header>
+      <div><p class="lbl" id="dv-m"></p><h2 id="dv-t"></h2></div>
+      <button class="x" type="button" aria-label="Κλείσιμο">×</button>
+    </header>
+    <div class="frame"><iframe title="" allowfullscreen sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-popups-to-escape-sandbox"></iframe></div>
+    <footer><a class="pg" href="#">Άνοιγμα στο DocumentCloud ↗</a></footer>
+  </dialog>
+</Base>
+<script>
+  // Pop-up viewer: the document loads only when opened, and is cleared when closed.
+  const dlg = document.querySelector<HTMLDialogElement>('.viewer')!;
+  const frame = dlg.querySelector('iframe')!;
+  document.querySelectorAll<HTMLAnchorElement>('a.open[data-embed]').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return; // new-tab clicks go to DocumentCloud
+      e.preventDefault();
+      dlg.querySelector('#dv-t')!.textContent = a.dataset.title!;
+      dlg.querySelector('#dv-m')!.textContent = a.dataset.meta!;
+      dlg.querySelector<HTMLAnchorElement>('.pg')!.href = a.href;
+      frame.title = a.dataset.title!; frame.src = a.dataset.embed!;
+      dlg.showModal();
+    });
+  });
+  dlg.querySelector('.x')!.addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener('close', () => { frame.src = 'about:blank'; });
+</script>
+<style>
+  /* A dark table: black and dark grey rows, in both light and dark mode */
+  .docs { width: 100%; margin: 0 0 96px; border-collapse: collapse; background: #121212; color: #ece9e2; font-family: var(--sans) }
+  .docs th { padding: 14px 28px 14px 0; background: #0a0a0a; text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .09em; font-feature-settings: 'case'; color: #9b9b97 }
+  .docs td { padding: 22px 28px 22px 0; text-align: left; vertical-align: middle; font-size: 15px; line-height: 1.45 }
+  .docs tbody tr:nth-child(odd) td { background: #121212 }
+  .docs tbody tr:nth-child(even) td { background: #232323 }
+  .docs td:first-child, .docs th:first-child { padding-left: 20px }
+  .docs td:last-child, .docs th:last-child { padding-right: 20px }
+  .n { width: 56px; color: #ff6b5e; font-size: 13px !important }
+  .tt { color: #fff; font-size: 17px; font-weight: 600; line-height: 1.3; text-decoration: none; background-image: linear-gradient(#ff6b5e, #ff6b5e); background-repeat: no-repeat; background-position: 0 100%; background-size: 0 1px; transition: background-size .25s }
+  .tt:hover, .tt:focus-visible { background-size: 100% 1px; color: #fff }
+  .ty { width: 190px } .dt { width: 170px; white-space: nowrap } .hs { width: 110px; white-space: nowrap }
+  .hs a { color: #ff6b5e }
+  .go { width: 1%; text-align: right !important }
+  .btn { display: inline-block; padding: 9px 16px; border: 1px solid #6b6b67; color: #fff; font-size: 14px; font-weight: 600; white-space: nowrap }
+  .btn:hover { background: var(--red); border-color: var(--red); color: #fff }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0) }
+
+  .viewer { width: min(1040px, 94vw); height: min(92vh, 1100px); max-width: none; max-height: none; padding: 0; border: 0; background: #121212; color: #fff; box-shadow: 0 30px 80px rgb(0 0 0 / .5) }
+  .viewer[open] { display: flex; flex-direction: column }
+  .viewer::backdrop { background: rgb(10 10 10 / .72) }
+  .viewer header { display: flex; justify-content: space-between; align-items: start; gap: 20px; padding: 18px 20px 14px 24px; border-left: 4px solid var(--red) }
+  .viewer .lbl { margin: 0 0 4px; color: #ff6b5e }
+  .viewer h2 { margin: 0; font-size: 20px; line-height: 1.3 }
+  .x { flex: none; width: 40px; height: 40px; border: 1px solid #444; background: none; color: #fff; font-size: 24px; line-height: 1; cursor: pointer }
+  .x:hover { border-color: #fff }
+  .frame { flex: 1; background: #fff } .frame iframe { display: block; width: 100%; height: 100%; border: 0 }
+  .viewer footer { padding: 12px 24px; font: 400 14px var(--sans) }
+  .viewer footer a { color: #fff; border-bottom: 1px solid #ff6b5e }
+
+  @media (max-width: 760px) {
+    .docs thead { display: none }
+    .docs, .docs tbody { display: block }
+    .docs tr { display: block; position: relative; padding: 18px 16px 18px 54px }
+    .docs tbody tr:nth-child(odd) { background: #121212 }
+    .docs tbody tr:nth-child(even) { background: #232323 }
+    .docs td, .docs td:first-child, .docs td:last-child, .docs tbody tr td { padding: 0; background: none }
+    .docs td.n { position: absolute; left: 16px; top: 21px; width: auto }
+    .docs td.doc { display: block; margin-bottom: 6px }
+    .docs td.ty { display: block; width: auto; font-size: 13.5px; color: #9b9b97 }
+    .docs td.dt, .docs td.hs { display: inline; width: auto; font-size: 13.5px; color: #9b9b97 }
+    .docs td.hs::before { content: ' · ' }
+    .docs td.go { display: block; width: auto; margin-top: 12px; text-align: left !important }
+    .viewer { width: 100vw; height: 100dvh; max-height: none }
+  }
+</style>
