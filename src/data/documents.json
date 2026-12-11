@@ -1,5 +1,53 @@
 [
   {
+    "id": "diloseis-lavranos-v-vathmos",
+    "title": "Δηλώσεις Γιάννη Λαβράνου στον Βʹ βαθμό",
+    "type": "Δηλώσεις κατηγορουμένου",
+    "date": "11 Δεκεμβρίου 2026",
+    "description": "",
+    "url": "https://www.documentcloud.org/documents/28980748-giannes-labranos/",
+    "round": "Βʹ βαθμός",
+    "hearings": [
+      1
+    ]
+  },
+  {
+    "id": "diloseis-ntilian-v-vathmos",
+    "title": "Δηλώσεις Ταλ Ντίλιαν στον Βʹ βαθμό",
+    "type": "Δηλώσεις κατηγορουμένου",
+    "date": "11 Δεκεμβρίου 2026",
+    "description": "",
+    "url": "https://www.documentcloud.org/documents/28980746-tal-ntilian/",
+    "round": "Βʹ βαθμός",
+    "hearings": [
+      1
+    ]
+  },
+  {
+    "id": "diloseis-chamou-v-vathmos",
+    "title": "Δηλώσεις Σάρα Χάμου στον Βʹ βαθμό",
+    "type": "Δηλώσεις κατηγορουμένου",
+    "date": "11 Δεκεμβρίου 2026",
+    "description": "",
+    "url": "https://www.documentcloud.org/documents/28980747-sara-khamou/",
+    "round": "Βʹ βαθμός",
+    "hearings": [
+      1
+    ]
+  },
+  {
+    "id": "diloseis-mpitzios-v-vathmos",
+    "title": "Δηλώσεις Φέλιξ Μπίτζιου στον Βʹ βαθμό",
+    "type": "Δηλώσεις κατηγορουμένου",
+    "date": "11 Δεκεμβρίου 2026",
+    "description": "",
+    "url": "https://www.documentcloud.org/documents/28980745-phelix-mpitzios/",
+    "round": "Βʹ βαθμός",
+    "hearings": [
+      1
+    ]
+  },
+  {
     "id": "kletirio-thespisma",
     "title": "Το Κλητήριο Θέσπισμα της δίκης των υποκλοπών",
     "type": "Δικαστικό έγγραφο",

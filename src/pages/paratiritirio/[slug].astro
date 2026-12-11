@@ -18,7 +18,7 @@ export async function getStaticPaths() {
 const { h, prev, next, held } = Astro.props;
 const { Content } = await render(h);
 const people = peopleIn(h, await allPeople());
-const docs = (await getCollection('documents')).filter((d) => (h.data.round === 'Αʹ βαθμός' && d.data.hearings.includes(h.data.number)) || h.data.documents.includes(d.data.url));
+const docs = (await getCollection('documents')).filter((d) => (h.data.round === d.data.round && d.data.hearings.includes(h.data.number)) || h.data.documents.includes(d.data.url));
 const d = h.data;
 ---
 <Base og={`/og/${h.id}.jpg`} title={d.seoTitle || `Δικάσιμος #${d.number}: ${d.title}`} description={d.seoDescription || d.excerpt.slice(0, 160)} current="/paratiritirio/">

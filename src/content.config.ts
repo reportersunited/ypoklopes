@@ -66,6 +66,8 @@ const documents = defineCollection({
     date: z.string(),
     description: z.string().default(''),
     url: z.string().url(),
+    // Related hearings: their numbers in the round given (first round unless it says otherwise).
+    round: z.enum(['Αʹ βαθμός', 'Βʹ βαθμός']).default('Αʹ βαθμός'),
     hearings: z.array(z.number()).default([]),
   }),
 });
