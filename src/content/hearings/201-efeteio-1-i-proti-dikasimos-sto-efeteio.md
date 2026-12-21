@@ -12,7 +12,7 @@ documents: []
 next:
   date: 2026-12-21
   time: "09:00"
-  place: "Ευελπίδων, κτίριο 9, αίθουσα 10"
+  place: "Ευελπίδων, κτίριο 13, αίθουσα 3"
 newPeople: []
 ---
 https://x.com/reporters_gr/status/2131466517468299357
