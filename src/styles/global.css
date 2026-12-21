@@ -109,3 +109,23 @@ body::after { content: ''; position: fixed; inset: -50%; z-index: 60; pointer-ev
 @keyframes gl-a-idle { 0%, 96%, 100% { opacity: 0 } 96.5% { opacity: .85; clip-path: inset(20% 0 60% 0); transform: translate(-5px, 0) } 98% { opacity: .85; clip-path: inset(62% 0 18% 0); transform: translate(4px, 0) } 99.5% { opacity: 0 } }
 @keyframes gl-b-idle { 0%, 96%, 100% { opacity: 0 } 96.5% { opacity: .85; clip-path: inset(70% 0 8% 0); transform: translate(5px, 0) } 98% { opacity: .85; clip-path: inset(10% 0 74% 0); transform: translate(-4px, 0) } 99.5% { opacity: 0 } }
 @media (prefers-reduced-motion: reduce) { .glitch::before, .glitch::after { display: none } .caret::after { animation: none } }
+
+/* Dark tables (Έγγραφα, Θύματα): black and dark grey rows, in both light and dark mode.
+   The header row stays under the masthead while scrolling (--mast-h is set in Base.astro). */
+.docs { width: 100%; margin: 0 0 96px; border-collapse: separate; border-spacing: 0; background: #121212; color: #ece9e2; font-family: var(--sans) }
+.docs th { position: sticky; top: var(--mast-h, 77px); z-index: 2; padding: 14px 28px 14px 0; background: #0a0a0a; text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .09em; font-feature-settings: 'case'; color: #9b9b97 }
+.docs td { padding: 22px 28px 22px 0; text-align: left; vertical-align: middle; font-size: 15px; line-height: 1.45 }
+.docs tbody tr:nth-child(odd) td { background: #121212 }
+.docs tbody tr:nth-child(even) td { background: #232323 }
+.docs td:first-child, .docs th:first-child { padding-left: 20px }
+.docs td:last-child, .docs th:last-child { padding-right: 20px }
+.docs .n { width: 56px; color: #ff6b5e; font-size: 13px }
+@media (max-width: 760px) {
+  .docs thead { display: none }
+  .docs, .docs tbody { display: block }
+  .docs tr { display: block; position: relative; padding: 18px 16px 18px 54px }
+  .docs tbody tr:nth-child(odd) { background: #121212 }
+  .docs tbody tr:nth-child(even) { background: #232323 }
+  .docs td, .docs td:first-child, .docs td:last-child, .docs tbody tr td { padding: 0; background: none }
+  .docs td.n { position: absolute; left: 16px; top: 21px; width: auto }
+}

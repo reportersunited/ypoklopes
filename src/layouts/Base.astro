@@ -22,6 +22,7 @@ const ogImage = `https://ypoklopes.gr${og ?? '/og.jpg'}`;
 const nav = [
   ['/paratiritirio/', 'Παρατηρητήριο'],
   ['/prosopa/', 'Πρόσωπα'],
+  ['/thimata/', 'Θύματα'],
   ['/podcast/', 'Πόντκαστ'],
   ['/eggrafa/', 'Έγγραφα'],
   ['/slapp/', 'SLAPP'],
@@ -105,7 +106,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       .mast.open nav { visibility: visible; opacity: 1; transition: opacity .3s }
       nav a { position: relative; font-size: 34px; font-weight: 600; letter-spacing: -.02em; color: #f2efe8 !important; min-height: 56px; opacity: 0; transform: translateY(14px); transition: opacity .4s, transform .5s cubic-bezier(.2,.7,.2,1) }
       .mast.open nav a { opacity: 1; transform: none }
-      .mast.open nav a:nth-child(2) { transition-delay: .04s } .mast.open nav a:nth-child(3) { transition-delay: .08s } .mast.open nav a:nth-child(4) { transition-delay: .12s } .mast.open nav a:nth-child(5) { transition-delay: .16s } .mast.open nav a:nth-child(6) { transition-delay: .2s }
+      .mast.open nav a:nth-child(2) { transition-delay: .04s } .mast.open nav a:nth-child(3) { transition-delay: .08s } .mast.open nav a:nth-child(4) { transition-delay: .12s } .mast.open nav a:nth-child(5) { transition-delay: .16s } .mast.open nav a:nth-child(6) { transition-delay: .2s } .mast.open nav a:nth-child(7) { transition-delay: .24s }
       nav a[aria-current] { text-decoration-thickness: 3px; text-underline-offset: 8px }
       .menu-foot { display: block; position: relative; margin: 32px 0 0; font-size: 14px; color: #a9a49a }
       .menu-foot a { font-size: 16px; min-height: 44px; display: inline-flex; color: #f2efe8 !important; opacity: 1; transform: none; text-decoration: underline; text-decoration-color: var(--red) }
@@ -118,6 +119,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <script>
     // Mobile menu
     const mast = document.querySelector<HTMLElement>('.mast');
+    // Masthead height, so sticky table headers sit just below it
+    if (mast) new ResizeObserver(() => document.documentElement.style.setProperty('--mast-h', mast.offsetHeight + 'px')).observe(mast);
     const burger = document.querySelector<HTMLButtonElement>('.burger');
     const menu = document.getElementById('menu');
     function setMenu(open: boolean) {

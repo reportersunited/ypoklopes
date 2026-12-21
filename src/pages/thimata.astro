@@ -1,0 +1,166 @@
+---
+import Base from '../layouts/Base.astro';
+import victims from '../data/thimata.json';
+
+// One row per target of the Predator spyware (src/data/thimata.json, in the spreadsheet's order).
+// Columns: Στόχος, Περιγραφή (κατά τη στόχευση), Κάτοχος αριθμού («Ίδιος» = the target), Ιδιότητα, ΕΥΠ.
+// owner: whoever the phone number was officially registered to, when it was someone other than the target.
+// eyp: the target was also under surveillance by the National Intelligence Service (ΕΥΠ).
+const yes = victims.filter((v) => v.eyp).length;
+// Ιδιότητα dropdown: every category with its count, in Greek alphabetical order, «Άλλο» last
+const cats = [...new Set(victims.map((v) => v.category))].sort((a, b) => (a === 'Άλλο' ? 1 : 0) - (b === 'Άλλο' ? 1 : 0) || a.localeCompare(b, 'el'))
+  .map((c) => ({ name: c, n: victims.filter((v) => v.category === c).length }));
+---
+<Base og="/og/thimata.jpg" title="Θύματα" current="/thimata/" description={`Τα ${victims.length} πρόσωπα που στοχοποιήθηκαν με το κατασκοπευτικό λογισμικό Predator, ${yes} από τα οποία παρακολουθούνταν και από την ΕΥΠ.`}>
+  <div class="wrap">
+    <header class="page-head">
+      <h1 class="glitch">Θύματα</h1>
+      <p>Τα {victims.length} πρόσωπα που στοχοποιήθηκαν με το κατασκοπευτικό λογισμικό Predator. {yes} από αυτούς τους στόχους παρακολουθούνταν ταυτόχρονα και από την Εθνική Υπηρεσία Πληροφοριών (ΕΥΠ).</p>
+      <details class="notes">
+        <summary class="lbl">Σημειώσεις</summary>
+        <ul>
+          <li>Τα θύματα παρουσιάζονται με αύξουσα χρονολογική σειρά, σύμφωνα με την ημερομηνία στόχευσής τους.</li>
+          <li>Στο πεδίο «Περιγραφή» αναφέρεται η περιγραφή του θύματος κατά τον χρόνο της στόχευσης από το Predator.</li>
+          <li>Στη στήλη «Κάτοχος αριθμού» αναφέρεται ο επίσημος κάτοχος του τηλεφωνικού αριθμού στις περιπτώσεις που αυτός δεν είναι ο ίδιος με τον φερόμενο ως πραγματικό χρήστη του αριθμού.</li>
+          <li>Ο εκδότης του Πρώτου Θέματος Τάσος Καραμήτσος δέχτηκε μηνύματα Predator σε δύο διαφορετικούς τηλεφωνικούς αριθμούς που χρησιμοποιούσε.</li>
+        </ul>
+      </details>
+    </header>
+
+    <div class="filters">
+      <div class="filter" role="group" aria-labelledby="f-l">
+        <span id="f-l">Παρακολούθηση από ΕΥΠ:</span>
+        <button type="button" data-f="all" aria-pressed="true">Όλοι (<b>{victims.length}</b>)</button><i aria-hidden="true">·</i>
+        <button type="button" data-f="yes" aria-pressed="false">Ναι (<b>{yes}</b>)</button><i aria-hidden="true">·</i>
+        <button type="button" data-f="no" aria-pressed="false">Όχι (<b>{victims.length - yes}</b>)</button>
+      </div>
+      <label class="cat"><span>Ιδιότητα:</span>
+        <select>
+          <option value="">Όλες ({victims.length})</option>
+          {cats.map((c) => <option value={c.name}>{c.name} ({c.n})</option>)}
+        </select>
+      </label>
+    </div>
+
+    <table class="docs vic">
+      <thead>
+        <tr><th class="n">#</th><th>Στόχος</th><th>Περιγραφή (κατά τη στόχευση)</th><th>Κάτοχος αριθμού</th><th>Ιδιότητα</th><th class="e">ΕΥΠ</th></tr>
+      </thead>
+      <tbody>
+        {victims.map((v) => (
+          <tr data-eyp={v.eyp ? 'yes' : 'no'} data-cat={v.category}>
+            <td class="n"></td>
+            <td class="nm">{v.name}</td>
+            <td class="ds">{v.description || '–'}</td>
+            <td class:list={["ow", { none: !v.owner.length }]} data-l="Κάτοχος αριθμού">{v.owner.length ? v.owner.map((o, k) => <>{k > 0 && <br />}{o}</>) : '–'}</td>
+            <td class="ct" data-l="Ιδιότητα">{v.category}</td>
+            <td class="e">{v.eyp ? <span class="y">Ναι</span> : <span class="no">Όχι</span>}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="empty" hidden>Κανένα αποτέλεσμα με αυτά τα φίλτρα.</p>
+
+    <footer class="sources">
+      <h2 class="lbl">Πηγές</h2>
+      <ul>
+        <li>Έκθεση Αρχής Προστασίας Δεδομένων Προσωπικού Χαρακτήρα (ΑΠΔΠΧ), Ιούλιος 2023</li>
+        <li>Πόρισμα Αντεισαγγελέα Αρείου Πάγου Αχιλλέα Ζήση, 25.07.2024</li>
+        <li>Απόφαση ΒΜ 853/2026 Μονομελούς Πλημμελειοδικείου Αθηνών, 26.2.2026</li>
+      </ul>
+      <h2 class="lbl an">Ανάλυση δεδομένων</h2>
+      <p>Reporters United</p>
+    </footer>
+  </div>
+</Base>
+<script>
+  // Two filters (ΕΥΠ, Ιδιότητα). Numbering and row colours follow the rows shown.
+  const table = document.querySelector<HTMLTableElement>('.vic')!;
+  const rows = [...table.querySelectorAll<HTMLTableRowElement>('tbody tr')];
+  const btns = [...document.querySelectorAll<HTMLButtonElement>('.filter button')];
+  const sel = document.querySelector<HTMLSelectElement>('.cat select')!;
+  const empty = document.querySelector<HTMLElement>('.empty')!;
+  let eyp = 'all';
+
+  function render() {
+    let k = 0;
+    rows.forEach((r) => {
+      const show = (eyp === 'all' || r.dataset.eyp === eyp) && (!sel.value || r.dataset.cat === sel.value);
+      r.hidden = !show;
+      if (!show) return;
+      r.classList.toggle('alt', k % 2 === 1);
+      r.querySelector('.n')!.textContent = String(++k).padStart(2, '0');
+    });
+    // ΕΥΠ counts follow the Ιδιότητα choice
+    const inCat = rows.filter((r) => !sel.value || r.dataset.cat === sel.value);
+    btns.forEach((b) => (b.querySelector('b')!.textContent = String(inCat.filter((r) => b.dataset.f === 'all' || r.dataset.eyp === b.dataset.f).length)));
+    empty.hidden = k > 0;
+    table.hidden = k === 0;
+  }
+  btns.forEach((b) => b.addEventListener('click', () => {
+    btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    eyp = b.dataset.f!; render();
+  }));
+  sel.addEventListener('change', render);
+  render();
+</script>
+<style>
+  /* Same dark table as Έγγραφα (the shared rules are in global.css) */
+  .vic { margin-bottom: 0; scroll-margin-top: calc(var(--mast-h, 77px) + 70px) }
+  .docs.vic tbody tr td { background: #121212 }
+  .docs.vic tbody tr.alt td { background: #232323 }
+  .vic td { vertical-align: top }
+  .nm { width: 200px; color: #fff; font-size: 17px !important; font-weight: 600; line-height: 1.3 !important }
+  .ds { min-width: 260px }
+  .ow { width: 190px; color: #c9c6bf; font-size: 14px !important }
+  .ct { width: 140px; color: #c9c6bf; font-size: 14px !important }
+  .e { width: 1%; text-align: center !important; white-space: nowrap }
+  .y { display: inline-block; padding: 3px 9px; background: var(--red); color: #fff; font-size: 13px; font-weight: 700 }
+  .no { color: #75746f; font-size: 13px }
+
+  .notes { max-width: 58ch; margin-top: 28px; padding: 18px 22px; border-left: 3px solid var(--red); background: #121212; color: #c9c6bf; font: 400 14.5px/1.55 var(--sans) }
+  .lbl { margin: 0 0 8px; font: 600 11px var(--sans); text-transform: uppercase; letter-spacing: .09em; font-feature-settings: 'case'; color: #ff6b5e }
+  .notes ul, .sources ul { margin: 0; padding-left: 18px }
+  .notes li + li { margin-top: 6px }
+  /* Σημειώσεις: an accordion, closed by default */
+  .notes { padding: 0; background: #232323 }
+  .notes summary.lbl { color: #fff }
+  .notes summary { display: flex; justify-content: space-between; align-items: center; margin: 0; padding: 16px 22px; cursor: pointer; list-style: none }
+  .notes summary::-webkit-details-marker { display: none }
+  .notes summary::after { content: '+'; font-size: 20px; font-weight: 400; line-height: 1; color: #ff6b5e }
+  .notes[open] summary::after { content: '−' }
+  .notes ul { padding: 0 22px 18px 40px }
+
+  .filters { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px 32px; margin: 0 0 18px }
+  .cat { display: flex; align-items: baseline; gap: 10px; font: 400 15px var(--sans); color: #9b9b97 }
+  .cat select { appearance: none; padding: 7px 34px 7px 12px; border: 1px solid #6b6b67; border-radius: 0; background: #121212 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23fff'/%3E%3C/svg%3E") no-repeat right 12px center; color: #fff; font: 600 14px var(--sans); cursor: pointer }
+  .cat select:hover, .cat select:focus-visible { border-color: #fff }
+
+  .empty { margin: 0; padding: 28px 20px; background: #121212; color: #9b9b97; font-family: var(--sans) }
+
+  .sources { margin: 48px 0 96px; padding-top: 22px; border-top: 1px solid #2a2a2a; color: #9b9b97; font: 400 14px/1.6 var(--sans) }
+  .sources .an { margin-top: 20px }
+  .sources p { margin: 0 }
+
+  /* Filter: plain text links, the active one underlined in red */
+  .filter { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin: 0 0 18px; font: 400 15px var(--sans) }
+  .filter span { color: #9b9b97 }
+  .filter i { font-style: normal; color: #555 }
+  .filter button { padding: 0 0 2px; border: 0; border-bottom: 2px solid transparent; background: none; color: #9b9b97; font: inherit; cursor: pointer }
+  .filter button:hover { color: #fff }
+  .filter button[aria-pressed='true'] { color: #fff; font-weight: 600; border-bottom-color: #ff6b5e }
+  .filter b { font-weight: inherit }
+
+  @media (max-width: 760px) {
+    .filter span { flex-basis: 100% }
+    .docs.vic tbody tr { background: #121212 } .docs.vic tbody tr.alt { background: #232323 }
+    .docs.vic tbody tr td, .docs.vic tbody tr.alt td { background: none }
+    .vic td.nm { display: block; width: auto; margin: 0 80px 6px 0 }
+    .vic td.ds { display: block; min-width: 0; margin-bottom: 8px; font-size: 14.5px }
+    .vic td.ow, .vic td.ct { display: block; width: auto; font-size: 13.5px !important; color: #9b9b97 }
+    .vic td.ow::before, .vic td.ct::before { content: attr(data-l) ': '; color: #75746f }
+    .vic td.e { position: absolute; right: 16px; top: 19px; width: auto }
+    .vic td.e span::before { content: 'ΕΥΠ:\00a0' }
+    .vic td.ow.none { display: none }
+  }
+</style>

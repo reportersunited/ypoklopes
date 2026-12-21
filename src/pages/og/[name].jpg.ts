@@ -10,6 +10,7 @@ export const PAGES: Record<string, string> = {
   eggrafa: 'Έγγραφα',
   slapp: 'SLAPP',
   schetika: 'Σχετικά',
+  thimata: 'Θύματα',
 };
 
 export const getStaticPaths: GetStaticPaths = async () => {
