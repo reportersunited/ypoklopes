@@ -55,7 +55,7 @@ const d = h.data;
         {docs.length > 0 && (
           <div>
             <h2 class="lbl">Έγγραφα</h2>
-            <ul>{docs.map((x) => <li><a href={x.data.url}>{x.data.title} ↗</a></li>)}</ul>
+            <ul>{docs.map((x) => <li><a href={x.data.url.startsWith('/') ? `/eggrafa/#${x.id}` : x.data.url}>{x.data.title} ↗</a></li>)}</ul>
           </div>
         )}
       </footer>

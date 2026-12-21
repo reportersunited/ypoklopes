@@ -67,7 +67,8 @@ const documents = defineCollection({
     type: z.string(),
     date: z.string(),
     description: z.string().default(''),
-    url: z.string().url(),
+    // A DocumentCloud address, or a file of the site itself (e.g. /docs/name.jpg, put in public/docs/)
+    url: z.string(),
     // Related hearings: their numbers in the round given (first round unless it says otherwise).
     round: z.enum(['Αʹ βαθμός', 'Βʹ βαθμός']).default('Αʹ βαθμός'),
     hearings: z.array(z.number()).default([]),

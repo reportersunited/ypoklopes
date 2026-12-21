@@ -13,6 +13,8 @@ function dc(url: string) {
   const doc = m[1] + (m[2] ?? '');
   return { embed: `https://embed.documentcloud.org/documents/${doc}/?embed=1&responsive=1&title=0`, page: `https://www.documentcloud.org/documents/${doc}` };
 }
+// A photo or scan kept on the site itself (public/docs/…) opens as an image in the same pop-up.
+const isImg = (url: string) => /\.(jpe?g|png|webp|gif)$/i.test(url);
 ---
 <Base og="/og/eggrafa.jpg" title="Έγγραφα" current="/eggrafa/" description="Ανοιχτή βάση δεδομένων με έγγραφα, τεκμήρια και ντοκουμέντα για τη δίκη και την υπόθεση των υποκλοπών.">
   <div class="wrap">
@@ -28,21 +30,27 @@ function dc(url: string) {
       <tbody>
         {docs.map((d, i) => {
           const v = dc(d.data.url);
+          const img = isImg(d.data.url);
+          const meta = `${d.data.type} · ${d.data.date}`;
           return (
             <tr id={d.id}>
               <td class="n">{String(i + 1).padStart(2, '0')}</td>
               <td class="doc">
                 {v
-                  ? <a class="open tt" href={v.page} data-embed={v.embed} data-title={d.data.title} data-meta={`${d.data.type} · ${d.data.date}`}>{d.data.title}</a>
-                  : <a class="tt" href={d.data.url}>{d.data.title}</a>}
+                  ? <a class="open tt" href={v.page} data-embed={v.embed} data-title={d.data.title} data-meta={meta}>{d.data.title}</a>
+                  : img
+                    ? <a class="open tt" href={d.data.url} data-img={d.data.url} data-title={d.data.title} data-meta={meta}>{d.data.title}</a>
+                    : <a class="tt" href={d.data.url}>{d.data.title}</a>}
               </td>
               <td class="ty" data-l="Τύπος">{d.data.type}</td>
               <td class="dt" data-l="Ημερομηνία">{d.data.date}</td>
               <td class="hs" data-l="Δικάσιμοι">{d.data.hearings.length ? d.data.hearings.map((n, k) => { const h = hearingOf(n, d.data.round); const t = `${d.data.round === 'Βʹ βαθμός' ? 'Βʹ ' : ''}#${n}`; return <>{k > 0 && ', '}{h ? <a href={hearingUrl(h)}>{t}</a> : t}</>; }) : '–'}</td>
               <td class="go">
                 {v
-                  ? <a class="open btn" href={v.page} data-embed={v.embed} data-title={d.data.title} data-meta={`${d.data.type} · ${d.data.date}`}>Προβολή</a>
-                  : <a class="btn" href={d.data.url}>Άνοιγμα ↗</a>}
+                  ? <a class="open btn" href={v.page} data-embed={v.embed} data-title={d.data.title} data-meta={meta}>Προβολή</a>
+                  : img
+                    ? <a class="open btn" href={d.data.url} data-img={d.data.url} data-title={d.data.title} data-meta={meta}>Προβολή</a>
+                    : <a class="btn" href={d.data.url}>Άνοιγμα ↗</a>}
               </td>
             </tr>
           );
@@ -56,7 +64,7 @@ function dc(url: string) {
       <div><p class="lbl" id="dv-m"></p><h2 id="dv-t"></h2></div>
       <button class="x" type="button" aria-label="Κλείσιμο">×</button>
     </header>
-    <div class="frame"><iframe title="" allowfullscreen sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-popups-to-escape-sandbox"></iframe></div>
+    <div class="frame"><iframe title="" allowfullscreen sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-popups-to-escape-sandbox"></iframe><img alt="" hidden /></div>
     <footer><a class="pg" href="#">Άνοιγμα στο DocumentCloud ↗</a></footer>
   </dialog>
 </Base>
@@ -64,24 +72,32 @@ function dc(url: string) {
   // Pop-up viewer: the document loads only when opened, and is cleared when closed.
   const dlg = document.querySelector<HTMLDialogElement>('.viewer')!;
   const frame = dlg.querySelector('iframe')!;
-  document.querySelectorAll<HTMLAnchorElement>('a.open[data-embed]').forEach((a) => {
+  const pic = dlg.querySelector('img')!;
+  const pg = dlg.querySelector<HTMLAnchorElement>('.pg')!;
+  document.querySelectorAll<HTMLAnchorElement>('a.open').forEach((a) => {
     a.addEventListener('click', (e) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey) return; // new-tab clicks go to DocumentCloud
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return; // new-tab clicks open the document itself
       e.preventDefault();
       dlg.querySelector('#dv-t')!.textContent = a.dataset.title!;
       dlg.querySelector('#dv-m')!.textContent = a.dataset.meta!;
-      dlg.querySelector<HTMLAnchorElement>('.pg')!.href = a.href;
-      frame.title = a.dataset.title!; frame.src = a.dataset.embed!;
+      pg.href = a.href;
+      const isImg = !!a.dataset.img;
+      dlg.classList.toggle('pic', isImg);
+      frame.hidden = isImg; pic.hidden = !isImg;
+      pg.textContent = isImg ? 'Άνοιγμα της εικόνας σε νέα καρτέλα ↗' : 'Άνοιγμα στο DocumentCloud ↗';
+      pg.target = isImg ? '_blank' : '';
+      if (isImg) { pic.src = a.dataset.img!; pic.alt = a.dataset.title!; }
+      else { frame.title = a.dataset.title!; frame.src = a.dataset.embed!; }
       dlg.showModal();
     });
   });
   dlg.querySelector('.x')!.addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-  dlg.addEventListener('close', () => { frame.src = 'about:blank'; });
+  dlg.addEventListener('close', () => { frame.src = 'about:blank'; pic.removeAttribute('src'); });
 
   // A link to a row (/eggrafa/#id), e.g. from a hearing post, opens that document straight away.
   const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-  if (target) target.querySelector<HTMLAnchorElement>('a.open[data-embed]')?.click();
+  if (target) target.querySelector<HTMLAnchorElement>('a.open')?.click();
 </script>
 <style>
   /* The table itself is styled in global.css (shared with Θύματα) */
@@ -103,7 +119,10 @@ function dc(url: string) {
   .viewer h2 { margin: 0; font-size: 20px; line-height: 1.3 }
   .x { flex: none; width: 40px; height: 40px; border: 1px solid #444; background: none; color: #fff; font-size: 24px; line-height: 1; cursor: pointer }
   .x:hover { border-color: #fff }
-  .frame { flex: 1; background: #fff } .frame iframe { display: block; width: 100%; height: 100%; border: 0 }
+  .frame { flex: 1; min-height: 0; background: #fff } .frame iframe { display: block; width: 100%; height: 100%; border: 0 }
+  .frame [hidden] { display: none }
+  /* an image document: scroll inside the pop-up, on a dark background */
+  .pic .frame { overflow: auto; background: #2a2a2a } .pic .frame img { display: block; width: 100%; max-width: 900px; height: auto; margin: 0 auto }
   .viewer footer { padding: 12px 24px; font: 400 14px var(--sans) }
   .viewer footer a { color: #fff; border-bottom: 1px solid #ff6b5e }
 
