@@ -6,7 +6,8 @@ COLOUR  Grainy ink black, neutral off-white, deep red and deep blue. TYPE Commis
 LAYOUT  One column, generous air, hairlines.
 */
 :root {
-  color-scheme: light dark;
+  /* Always the dark version, whatever the visitor's device is set to (light-dark() picks the second colour) */
+  color-scheme: dark;
   --bg: light-dark(#f7f7f6, #121212);
   --ink: light-dark(#131313, #ececea);
   --mute: light-dark(#6a6a67, #9b9b97);
@@ -19,8 +20,6 @@ LAYOUT  One column, generous air, hairlines.
   --w: 1120px;
   --read: 680px;
 }
-:root[data-theme=light] { color-scheme: light }
-:root[data-theme=dark] { color-scheme: dark }
 * { box-sizing: border-box; min-width: 0 }
 html { scroll-padding-top: 72px; -webkit-text-size-adjust: 100% }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.6 var(--sans); overflow-x: clip }
@@ -74,9 +73,8 @@ p { margin: 0 0 1em }
 
 /* Grain over everything */
 body::after { content: ''; position: fixed; inset: -50%; z-index: 60; pointer-events: none; background: url(/grain.png); opacity: .1; mix-blend-mode: multiply }
-@media (prefers-color-scheme: dark) { body::after { mix-blend-mode: overlay; opacity: .22 } }
-:root[data-theme=dark] body::after, html.home body::after { mix-blend-mode: overlay; opacity: .24 }
-:root[data-theme=light]:not(.home) body::after { mix-blend-mode: multiply; opacity: .1 }
+body::after { mix-blend-mode: overlay; opacity: .22 }
+html.home body::after { opacity: .24 }
 
 /* Highlight: a thin red underline that draws itself in */
 .hl { background-image: linear-gradient(var(--hl, var(--red)), var(--hl, var(--red))); background-repeat: no-repeat; background-position: 0 94%; background-size: 100% .11em; padding-bottom: .04em }

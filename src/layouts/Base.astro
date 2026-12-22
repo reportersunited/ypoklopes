@@ -33,8 +33,14 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 <!DOCTYPE html>
 <html lang="el" class:list={{ home }}>
 <head>
+  {!import.meta.env.PUBLIC_PREVIEW && !import.meta.env.PUBLIC_STAGING && (
+    /* Google Tag Manager (container GTM-M42ZMH5P), as early in the head as possible; live site only */
+    <script is:inline>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-M42ZMH5P');</script>
+  )}
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#121212" />
   <title>{full}</title>
   {import.meta.env.PUBLIC_PREVIEW === '1' && <meta name="claude:search" content="Preview of the ypoklopes.gr watchdog site for the Predator surveillance trial: dark scroll scenes with a 3D phone, hearing summaries, people, documents, SLAPP lawsuits and podcast." />}
   <meta name="description" content={description} />
@@ -61,6 +67,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <slot name="head" />
 </head>
 <body>
+  {!import.meta.env.PUBLIC_PREVIEW && !import.meta.env.PUBLIC_STAGING && <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-M42ZMH5P" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>}
   <a class="skip sr" href="#main">Μετάβαση στο περιεχόμενο</a>
   <header class="mast">
     <div class="mast-in">
