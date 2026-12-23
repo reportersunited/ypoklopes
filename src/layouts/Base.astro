@@ -81,7 +81,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       </button>
       <nav id="menu" aria-label="Κύρια πλοήγηση">
         {nav.map(([href, label]) => <a href={href} aria-current={current === href ? 'page' : undefined}>{label}</a>)}
-        <p class="menu-foot">Ένα παρατηρητήριο του Reporters United<br /><a href={site.support}>Στήριξέ μας</a></p>
+        <a class="support" href={site.support} target="_blank" rel="noopener">Στήριξέ μας</a>
+        <p class="menu-foot">Ένα παρατηρητήριο του Reporters United</p>
       </nav>
     </div>
   </header>
@@ -100,6 +101,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: #9b9b97 }
     nav a:hover, nav a[aria-current] { color: #fff }
     nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: 6px }
+    /* «Στήριξέ μας»: the Reporters United support page, as a red button at the end of the menu */
+    nav a.support { align-self: center; min-height: 0; margin-left: 4px; padding: 8px 14px; background: var(--red); color: #fff; font-weight: 600 }
+    nav a.support:hover { background: #e04a3c; color: #fff }
     .burger, .menu-foot { display: none }
     @media (max-width: 760px) {
       .brand :global(.ru-logo) { width: 80px }
@@ -115,8 +119,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       .mast.open nav { visibility: visible; opacity: 1; transition: opacity .3s }
       nav a { position: relative; font-size: 34px; font-weight: 600; letter-spacing: -.02em; color: #f2efe8 !important; min-height: 56px; opacity: 0; transform: translateY(14px); transition: opacity .4s, transform .5s cubic-bezier(.2,.7,.2,1) }
       .mast.open nav a { opacity: 1; transform: none }
-      .mast.open nav a:nth-child(2) { transition-delay: .04s } .mast.open nav a:nth-child(3) { transition-delay: .08s } .mast.open nav a:nth-child(4) { transition-delay: .12s } .mast.open nav a:nth-child(5) { transition-delay: .16s } .mast.open nav a:nth-child(6) { transition-delay: .2s } .mast.open nav a:nth-child(7) { transition-delay: .24s }
+      .mast.open nav a:nth-child(2) { transition-delay: .04s } .mast.open nav a:nth-child(3) { transition-delay: .08s } .mast.open nav a:nth-child(4) { transition-delay: .12s } .mast.open nav a:nth-child(5) { transition-delay: .16s } .mast.open nav a:nth-child(6) { transition-delay: .2s } .mast.open nav a:nth-child(7) { transition-delay: .24s } .mast.open nav a:nth-child(8) { transition-delay: .28s }
       nav a[aria-current] { text-decoration-thickness: 3px; text-underline-offset: 8px }
+      nav a.support { align-self: flex-start; margin: 18px 0 0; padding: 12px 22px; font-size: 22px; letter-spacing: 0; background: var(--red) !important; min-height: 0 }
       .menu-foot { display: block; position: relative; margin: 32px 0 0; font-size: 14px; color: #a9a49a }
       .menu-foot a { font-size: 16px; min-height: 44px; display: inline-flex; color: #f2efe8 !important; opacity: 1; transform: none; text-decoration: underline; text-decoration-color: var(--red) }
       .mast.open { color: #f2efe8; background: transparent; border-color: transparent }
