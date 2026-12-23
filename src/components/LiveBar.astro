@@ -8,10 +8,13 @@
 //   { "active": true, "title": "Δικάσιμος Βʹ #3 · Τετάρτη 23 Δεκεμβρίου 2026",
 //     "entries": [ { "time": "09:42", "text": "Κείμενο…\n\nΔεύτερη παράγραφος. **Έντονα** με δύο αστερίσκους." } ] }
 // Entries can be in any order: they are shown newest first, by time.
+// Photos: upload them to public/live/ and list them in the entry, with or without a caption:
+//   "images": ["/live/photo1.jpg", { "src": "/live/photo2.jpg", "caption": "Λεζάντα" }]
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-type Entry = { time: string; date?: string; text: string };
+type Img = string | { src: string; caption?: string };
+type Entry = { time: string; date?: string; text: string; images?: Img[] };
 type Live = { active: boolean; title?: string; entries: Entry[] };
 let live: Live = { active: false, entries: [] };
 try { live = JSON.parse(readFileSync(join(process.cwd(), 'public/live.json'), 'utf8')); } catch {}
@@ -50,7 +53,8 @@ const json = JSON.stringify(live).replace(/</g, '\\u003c');
 </div>
 
 <script>
-  type Entry = { time: string; date?: string; text: string };
+  type Img = string | { src: string; caption?: string };
+  type Entry = { time: string; date?: string; text: string; images?: Img[] };
   type Live = { active: boolean; title?: string; entries: Entry[] };
   const box = document.querySelector<HTMLElement>('[data-live]');
   if (box) {
@@ -81,7 +85,22 @@ const json = JSON.stringify(live).replace(/</g, '\\u003c');
         if (i === 0) li.className = 'new';
         const t = document.createElement('time'); t.textContent = e.time; li.append(t);
         const body = document.createElement('div');
-        e.text.split(/\n\s*\n/).forEach((x) => body.append(para(x.trim())));
+        (e.text || '').split(/\n\s*\n/).forEach((x) => { if (x.trim()) body.append(para(x.trim())); });
+        // Photos under the text: one wide, or two per row; a click opens the full photo
+        const imgs = (e.images || []).map((m) => (typeof m === 'string' ? { src: m } : m)).filter((m) => m && m.src);
+        if (imgs.length) {
+          const g = document.createElement('div');
+          g.className = imgs.length > 1 ? 'lf-imgs many' : 'lf-imgs';
+          imgs.forEach((m) => {
+            const f = document.createElement('figure');
+            const a = document.createElement('a'); a.href = m.src; a.target = '_blank'; a.rel = 'noopener';
+            const im = document.createElement('img'); im.src = m.src; im.alt = m.caption || ''; im.loading = 'lazy'; im.decoding = 'async';
+            a.append(im); f.append(a);
+            if (m.caption) { const c = document.createElement('figcaption'); c.textContent = m.caption; f.append(c); }
+            g.append(f);
+          });
+          body.append(g);
+        }
         li.append(body);
         return li;
       }));
@@ -145,6 +164,13 @@ const json = JSON.stringify(live).replace(/</g, '\\u003c');
   .lf-list :global(p) { margin: 0 0 10px; font: 400 16px/1.55 var(--serif); color: #ece9e2 }
   .lf-list :global(p:last-child) { margin-bottom: 0 }
   .lf-list :global(strong) { color: #fff }
+  .lf-list :global(.lf-imgs) { display: grid; gap: 8px; margin-top: 12px }
+  .lf-list :global(.lf-imgs.many) { grid-template-columns: 1fr 1fr }
+  .lf-list :global(figure) { margin: 0 }
+  .lf-list :global(figure a) { display: block; background: #232323 }
+  .lf-list :global(figure img) { display: block; width: 100%; height: auto; max-height: 420px; object-fit: cover }
+  .lf-list :global(.lf-imgs.many figure img) { aspect-ratio: 4 / 3; height: 100% }
+  .lf-list :global(figcaption) { margin-top: 5px; font: 400 12.5px/1.4 var(--sans); color: #9b9b97 }
   .lf-empty { margin: 0; padding: 24px; color: #9b9b97 }
   @media (max-width: 760px) {
     .live-bar { padding-block: 8px; font-size: 13px }
