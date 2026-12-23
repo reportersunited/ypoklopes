@@ -20,6 +20,9 @@ const START = Date.UTC(2020, 2, 1), END = Date.UTC(2022, 10, 1); // March 2020 �
 const pct = (d: string) => ((Date.parse(d) - START) / (END - START)) * 100;
 const years = [{ y: 2020, x: 0 }, ...[2021, 2022].map((y) => ({ y, x: pct(`${y}-01-01`) }))];
 const fmt = (d: string) => { const [y, m, dd] = d.split('-'); return `${+dd}.${+m}.${y}`; };
+// A suspension inside a surveillance period ends that period early (Ανδρουλάκης: 17.12.2021, decision ran to 14.1.2022)
+const endOf = (tl: Ev[], e: Ev) => tl.filter((x) => x.type === 'sus' && x.date! > e.from! && x.date! < e.to!).map((x) => x.date!).sort()[0] ?? e.to!;
+const span = (tl: Ev[], e: Ev) => { const end = endOf(tl, e); return `${fmt(e.from!)} – ${fmt(end)}${end !== e.to ? ` (ανεστάλη· η απόφαση ίσχυε έως ${fmt(e.to!)})` : ''}`; };
 // Messages a few days apart would sit on top of each other: those move to a lane above or below the line
 const LANES = [0, -1, 1, -2, 2];
 function lanes(tl: Ev[]) {
@@ -53,6 +56,12 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
       </details>
     </header>
 
+    <div class="search">
+      <label for="q" class="sr">Αναζήτηση</label>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Αναζήτηση: όνομα, περιγραφή, κάτοχος αριθμού…" />
+      <button type="button" class="clr" aria-label="Καθαρισμός αναζήτησης" hidden>✕</button>
+    </div>
     <div class="filters">
       <div class="filter" role="group" aria-labelledby="f-l">
         <span id="f-l">Παρακολούθηση από ΕΥΠ:</span>
@@ -100,8 +109,8 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
                   <div class="trk">
                     {years.map((y) => <span class:list={['yr', { y0: !y.x }]} style={`left:${y.x}%`}><b>{y.y}</b></span>)}
                     {tl.filter((e) => e.type === 'eyp').map((e) => (
-                      <span class="bar" style={`left:${pct(e.from!)}%;width:${pct(e.to!) - pct(e.from!)}%`}
-                        data-th="Παρακολούθηση ΕΥΠ" data-tb={`${fmt(e.from!)} – ${fmt(e.to!)}${e.decision ? ` · Απόφαση ${e.decision}` : ''}`}></span>
+                      <span class="bar" style={`left:${pct(e.from!)}%;width:${pct(endOf(tl, e)) - pct(e.from!)}%`}
+                        data-th="Παρακολούθηση ΕΥΠ" data-tb={`${span(tl, e)}${e.decision ? ` · Απόφαση ${e.decision}` : ''}`}></span>
                     ))}
                     {tl.filter((e) => e.type === 'sus').map((e) => (
                       <span class="sus" style={`left:${pct(e.date!)}%`}
@@ -122,7 +131,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
         })}
       </tbody>
     </table>
-    <p class="empty" hidden>Κανένα αποτέλεσμα με αυτά τα φίλτρα.</p>
+    <p class="empty" hidden>Κανένα αποτέλεσμα με αυτή την αναζήτηση και τα φίλτρα.</p>
 
     <footer class="sources">
       <h2 class="lbl">Πηγές</h2>
@@ -160,26 +169,37 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
   let eyp = 'all';
   const tlRow = (r: HTMLTableRowElement) => (r.nextElementSibling?.classList.contains('tlr') ? (r.nextElementSibling as HTMLTableRowElement) : null);
 
+  // Search: ignores accents and capitals (e.g. «ανδρουλακης» finds Ανδρουλάκης)
+  const q = document.querySelector<HTMLInputElement>('#q')!;
+  const clr = document.querySelector<HTMLButtonElement>('.search .clr')!;
+  const norm = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ς/g, 'σ');
+  const hay = data.map((v) => norm([v.name, v.description, v.owner.join(' '), v.category].join(' ')));
+  const found = (r: HTMLTableRowElement) => { const t = norm(q.value.trim()); return !t || t.split(/\s+/).every((w) => hay[+r.dataset.i!].includes(w)); };
+
   function render() {
     let k = 0;
     rows.forEach((r) => {
-      const show = (eyp === 'all' || r.dataset.eyp === eyp) && (!sel.value || r.dataset.cat === sel.value);
+      const show = (eyp === 'all' || r.dataset.eyp === eyp) && (!sel.value || r.dataset.cat === sel.value) && found(r);
       const t = tlRow(r);
       r.hidden = !show; if (t) t.hidden = !show;
       if (!show) return;
       r.classList.toggle('alt', k % 2 === 1); t?.classList.toggle('alt', k % 2 === 1);
       r.querySelector('.n')!.textContent = String(++k).padStart(2, '0');
     });
-    const inCat = rows.filter((r) => !sel.value || r.dataset.cat === sel.value);
+    // ΕΥΠ counts follow the Ιδιότητα choice and the search
+    const inCat = rows.filter((r) => (!sel.value || r.dataset.cat === sel.value) && found(r));
     btns.forEach((b) => (b.querySelector('b')!.textContent = String(inCat.filter((r) => b.dataset.f === 'all' || r.dataset.eyp === b.dataset.f).length)));
     empty.hidden = k > 0;
     table.hidden = k === 0;
+    clr.hidden = !q.value;
   }
   btns.forEach((b) => b.addEventListener('click', () => {
     btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     eyp = b.dataset.f!; render();
   }));
   sel.addEventListener('change', render);
+  q.addEventListener('input', render);
+  clr.addEventListener('click', () => { q.value = ''; render(); q.focus(); });
   render();
 
   // ---- Text with web addresses: the addresses are shown as plain text, never as links ----
@@ -222,6 +242,9 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
   const dlg = document.querySelector<HTMLDialogElement>('dialog.vd')!;
   const body = dlg.querySelector<HTMLElement>('.vd-b')!;
   const fmt = (d: string) => { const [y, m, dd] = d.split('-'); return `${+dd}.${+m}.${y}`; };
+  // Same rule as the timeline: a suspension inside a period ends it early
+  const endOf = (tl: Ev[], e: Ev) => tl.filter((x) => x.type === 'sus' && x.date! > e.from! && x.date! < e.to!).map((x) => x.date!).sort()[0] ?? e.to!;
+  const span = (tl: Ev[], e: Ev) => { const end = endOf(tl, e); return `${fmt(e.from!)} – ${fmt(end)}${end !== e.to ? ` (ανεστάλη· η απόφαση ίσχυε έως ${fmt(e.to!)})` : ''}`; };
   const el = (tag: string, cls = '', text = '') => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
 
   function open(i: number) {
@@ -249,7 +272,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
         : `, ${d === 0 ? 'κανένα' : d === n ? 'όλα' : d === 1 ? 'το 1' : `τα ${d}`} ενώ ήταν υπό παρακολούθηση της ΕΥΠ`;
       sum.textContent = `${n} ${n === 1 ? 'μήνυμα' : 'μηνύματα'} Predator${dur}` +
         ` · ${dec.length} ${dec.length === 1 ? 'απόφαση' : 'αποφάσεις'} παρακολούθησης ΕΥΠ` +
-        (dec.length ? `, από ${fmt(dec[0].from!)} έως ${fmt(dec[dec.length - 1].to!)}` : '') + '.';
+        (dec.length ? `, από ${fmt(dec[0].from!)} έως ${fmt(endOf(tl, dec[dec.length - 1]))}` : '') + '.';
       body.append(el('h3', 'lbl', 'Χρονολόγιο'), sum);
       const src = table.querySelector(`tr.tlr[data-i="${i}"] .tl`);
       if (src) { const big = src.cloneNode(true) as HTMLElement; big.classList.add('big'); body.append(big); }
@@ -257,7 +280,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
       const ol = el('ol', 'evs');
       tl.forEach((e) => {
         const li = el('li', e.type);
-        const when = e.type === 'eyp' ? `${fmt(e.from!)} – ${fmt(e.to!)}` : `${fmt(e.date!)}${e.time ? `, ${e.time}` : ''}`;
+        const when = e.type === 'eyp' ? span(tl, e) : `${fmt(e.date!)}${e.time ? `, ${e.time}` : ''}`;
         li.append(el('p', 'when', when));
         const what = el('p', 'what', e.type === 'eyp' ? 'Παρακολούθηση ΕΥΠ' : e.type === 'sus' ? 'Αναστολή παρακολούθησης ΕΥΠ' : 'Μήνυμα Predator');
         if (e.decision) what.append(el('span', 'dec', ` · Απόφαση ${e.decision}`));
@@ -364,6 +387,15 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
   .notes[open] summary::after { content: '−' }
   .notes ul { padding: 0 22px 18px 40px }
 
+  .search { position: relative; max-width: 560px; margin: 0 0 22px }
+  .search svg { position: absolute; left: 14px; top: 50%; width: 18px; height: 18px; margin-top: -9px; color: #9b9b97; pointer-events: none }
+  .search input { width: 100%; padding: 12px 44px 12px 44px; border: 1px solid #6b6b67; border-radius: 0; background: #121212; color: #fff; font: 400 16px var(--sans); appearance: none }
+  .search input::placeholder { color: #75746f }
+  .search input:focus { outline: none; border-color: #fff }
+  .search input::-webkit-search-cancel-button { display: none }
+  .search .clr { position: absolute; right: 6px; top: 50%; width: 34px; height: 34px; margin-top: -17px; border: 0; background: none; color: #9b9b97; font-size: 15px; cursor: pointer }
+  .search .clr:hover { color: #fff }
+  .search .clr[hidden] { display: none }
   .filters { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px 32px; margin: 0 0 18px }
   .cat { display: flex; align-items: baseline; gap: 10px; font: 400 15px var(--sans); color: #9b9b97 }
   .cat select { appearance: none; padding: 7px 34px 7px 12px; border: 1px solid #6b6b67; border-radius: 0; background: #121212 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23fff'/%3E%3C/svg%3E") no-repeat right 12px center; color: #fff; font: 600 14px var(--sans); cursor: pointer }
