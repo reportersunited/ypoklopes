@@ -1,15 +1,23 @@
 [
+    {
+    "id": "dilosi-dimitriadi-pros-dikastirio",
+    "title": "Δήλωση Γρηγόρη Δημητριάδη προς το δικαστήριο",
+    "type": "Δήλωση μάρτυρα",
+    "date": "23 Δεκεμβρίου 2026",
+    "description": "",
+    "url": "https://www.documentcloud.org/documents/29050226-delose-demetriade-pros-dikasterio/",
+    "round": "Βʹ βαθμός",
+    "hearings": [3]
+  },
   {
     "id": "pistopoiitiko-telikou-chrisi-eyp-intellexa",
     "title": "Πιστοποιητικό τελικού χρήστη του Predator (ΕΥΠ προς Intellexa)",
     "type": "Έγγραφο υπεράσπισης",
     "date": "21 Δεκεμβρίου 2026",
     "description": "",
-    "url": "/docs/pistopoiitiko-telikou-chrisi-eyp-intellexa.jpg",
+    "url": "https://www.documentcloud.org/documents/29050228-pistopoietiko-telikou-khreste-tes-eup-pros-intellexa-gia-to-predator/",
     "round": "Βʹ βαθμός",
-    "hearings": [
-      2
-    ]
+    "hearings": [2]
   },
   {
     "id": "diloseis-lavranos-v-vathmos",
