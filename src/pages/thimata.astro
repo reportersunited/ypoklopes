@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import victims from '../data/thimata.json';
+import timelines from '../data/thimata-timeline.json';
 
 // One row per target of the Predator spyware (src/data/thimata.json, in the spreadsheet's order).
 // Columns: Στόχος, Περιγραφή (κατά τη στόχευση), Κάτοχος αριθμού («Ίδιος» = the target), Ιδιότητα, ΕΥΠ.
@@ -10,8 +11,33 @@ const yes = victims.filter((v) => v.eyp).length;
 // Ιδιότητα dropdown: every category with its count, in Greek alphabetical order, «Άλλο» last
 const cats = [...new Set(victims.map((v) => v.category))].sort((a, b) => (a === 'Άλλο' ? 1 : 0) - (b === 'Άλλο' ? 1 : 0) || a.localeCompare(b, 'el'))
   .map((c) => ({ name: c, n: victims.filter((v) => v.category === c).length }));
+
+// Timelines (src/data/thimata-timeline.json, by name): ΕΥΠ surveillance periods (eyp), suspensions (sus)
+// and Predator messages (msg). Every row uses the same time scale, so rows can be compared.
+type Ev = { type: string; from?: string; to?: string; date?: string; time?: string | null; decision?: string; text?: string; duringEyp?: boolean };
+const TL = timelines as Record<string, Ev[]>;
+const START = Date.UTC(2020, 2, 1), END = Date.UTC(2022, 10, 1); // March 2020 – October 2022
+const pct = (d: string) => ((Date.parse(d) - START) / (END - START)) * 100;
+const years = [{ y: 2020, x: 0 }, ...[2021, 2022].map((y) => ({ y, x: pct(`${y}-01-01`) }))];
+const fmt = (d: string) => { const [y, m, dd] = d.split('-'); return `${+dd}.${+m}.${y}`; };
+// Messages a few days apart would sit on top of each other: those move to a lane above or below the line
+const LANES = [0, -1, 1, -2, 2];
+function lanes(tl: Ev[]) {
+  const last: number[] = [];
+  return tl.filter((e) => e.type === 'msg').map((e) => {
+    const t = Date.parse(e.date!);
+    let k = LANES.findIndex((_, j) => last[j] === undefined || t - last[j] >= 16 * 864e5);
+    if (k < 0) k = 0;
+    last[k] = t;
+    return { e, lane: LANES[k] };
+  });
+}
+// Everything the pop-up and the details window need, read by the script below
+const data = victims.map((v) => ({ ...v, timeline: TL[v.name] ?? [] }));
+const json = JSON.stringify(data).replace(/</g, '\\u003c');
 ---
 <Base og="/og/thimata.jpg" title="Θύματα" current="/thimata/" description={`Τα ${victims.length} πρόσωπα που στοχοποιήθηκαν με το κατασκοπευτικό λογισμικό Predator, ${yes} από τα οποία παρακολουθούνταν και από την ΕΥΠ.`}>
+  <meta slot="head" name="format-detection" content="telephone=no, date=no, email=no, address=no" />
   <div class="wrap">
     <header class="page-head">
       <h1 class="glitch">Θύματα</h1>
@@ -41,22 +67,59 @@ const cats = [...new Set(victims.map((v) => v.category))].sort((a, b) => (a === 
         </select>
       </label>
     </div>
+    <p class="legend" aria-hidden="true">
+      <span><i class="lg-bar"></i>Παρακολούθηση ΕΥΠ</span>
+      <span><i class="lg-sus"></i>Αναστολή παρακολούθησης</span>
+      <span><i class="lg-dot"></i>Μήνυμα Predator</span>
+      <em>Περάστε τον δείκτη πάνω από ένα μήνυμα για να δείτε το περιεχόμενό του. Πατήστε σε μια γραμμή για όλες τις λεπτομέρειες.</em>
+    </p>
 
     <table class="docs vic">
       <thead>
         <tr><th class="n">#</th><th>Στόχος</th><th>Περιγραφή (κατά τη στόχευση)</th><th>Κάτοχος αριθμού</th><th>Ιδιότητα</th><th class="e">ΕΥΠ</th></tr>
       </thead>
       <tbody>
-        {victims.map((v) => (
-          <tr data-eyp={v.eyp ? 'yes' : 'no'} data-cat={v.category}>
+        {victims.map((v, i) => {
+          const tl = TL[v.name] ?? [];
+          const dots = lanes(tl);
+          const spread = Math.max(0, ...dots.map((d) => Math.abs(d.lane)));
+          return (<>
+          <tr class:list={['v', { 'has-tl': tl.length }]} data-i={i} data-eyp={v.eyp ? 'yes' : 'no'} data-cat={v.category}>
             <td class="n"></td>
-            <td class="nm">{v.name}</td>
+            <td class="nm"><button type="button" class="open" aria-haspopup="dialog">{v.name}</button></td>
             <td class="ds">{v.description || '–'}</td>
             <td class:list={["ow", { none: !v.owner.length }]} data-l="Κάτοχος αριθμού">{v.owner.length ? v.owner.map((o, k) => <>{k > 0 && <br />}{o}</>) : '–'}</td>
             <td class="ct" data-l="Ιδιότητα">{v.category}</td>
             <td class="e">{v.eyp ? <span class="y">Ναι</span> : <span class="no">Όχι</span>}</td>
           </tr>
-        ))}
+          {tl.length > 0 && (
+            <tr class="tlr" data-i={i}>
+              <td class="n0"></td>
+              <td colspan="5">
+                <div class="tl" style={`--sp:${spread}`} role="group" aria-label={`Χρονολόγιο: ${tl.filter((e) => e.type === 'eyp').length} αποφάσεις παρακολούθησης ΕΥΠ, ${tl.filter((e) => e.type === 'msg').length} μηνύματα Predator`}>
+                  <div class="trk">
+                    {years.map((y) => <span class:list={['yr', { y0: !y.x }]} style={`left:${y.x}%`}><b>{y.y}</b></span>)}
+                    {tl.filter((e) => e.type === 'eyp').map((e) => (
+                      <span class="bar" style={`left:${pct(e.from!)}%;width:${pct(e.to!) - pct(e.from!)}%`}
+                        data-th="Παρακολούθηση ΕΥΠ" data-tb={`${fmt(e.from!)} – ${fmt(e.to!)}${e.decision ? ` · Απόφαση ${e.decision}` : ''}`}></span>
+                    ))}
+                    {tl.filter((e) => e.type === 'sus').map((e) => (
+                      <span class="sus" style={`left:${pct(e.date!)}%`}
+                        data-th="Αναστολή παρακολούθησης ΕΥΠ" data-tb={`${fmt(e.date!)}${e.decision ? ` · Απόφαση ${e.decision}` : ''}`}></span>
+                    ))}
+                    {dots.map(({ e, lane }) => (
+                      <button type="button" class:list={['dot', { dur: e.duringEyp }]} style={`left:${pct(e.date!)}%;--ln:${lane}`}
+                        aria-label={`Μήνυμα Predator, ${fmt(e.date!)}`}
+                        data-th={`Μήνυμα Predator · ${fmt(e.date!)}${e.time ? `, ${e.time}` : ''}`} data-tb={e.text}
+                        data-tf={e.duringEyp ? 'Στάλθηκε ενώ ήταν υπό παρακολούθηση της ΕΥΠ' : ''}></button>
+                    ))}
+                  </div>
+                </div>
+              </td>
+            </tr>
+          )}
+          </>);
+        })}
       </tbody>
     </table>
     <p class="empty" hidden>Κανένα αποτέλεσμα με αυτά τα φίλτρα.</p>
@@ -72,26 +135,41 @@ const cats = [...new Set(victims.map((v) => v.category))].sort((a, b) => (a === 
       <p>Reporters United</p>
     </footer>
   </div>
+
+  <dialog class="vd" aria-labelledby="vd-t">
+    <header>
+      <div><p class="lbl" id="vd-m"></p><h2 id="vd-t"></h2></div>
+      <button type="button" class="x" aria-label="Κλείσιμο">✕</button>
+    </header>
+    <div class="vd-b"></div>
+  </dialog>
+  <div class="tip" role="tooltip" hidden><p class="th"></p><p class="tb"></p><p class="tf"></p></div>
+  <script type="application/json" id="vdata" set:html={json} />
 </Base>
 <script>
-  // Two filters (ΕΥΠ, Ιδιότητα). Numbering and row colours follow the rows shown.
+  type Ev = { type: string; from?: string; to?: string; date?: string; time?: string | null; decision?: string; text?: string; duringEyp?: boolean };
+  type V = { name: string; description: string; owner: string[]; category: string; eyp: boolean; timeline: Ev[] };
+  const data: V[] = JSON.parse(document.getElementById('vdata')!.textContent!);
+
+  // ---- Filters: ΕΥΠ and Ιδιότητα. Numbering and row colours follow the rows shown. ----
   const table = document.querySelector<HTMLTableElement>('.vic')!;
-  const rows = [...table.querySelectorAll<HTMLTableRowElement>('tbody tr')];
+  const rows = [...table.querySelectorAll<HTMLTableRowElement>('tbody tr.v')];
   const btns = [...document.querySelectorAll<HTMLButtonElement>('.filter button')];
   const sel = document.querySelector<HTMLSelectElement>('.cat select')!;
   const empty = document.querySelector<HTMLElement>('.empty')!;
   let eyp = 'all';
+  const tlRow = (r: HTMLTableRowElement) => (r.nextElementSibling?.classList.contains('tlr') ? (r.nextElementSibling as HTMLTableRowElement) : null);
 
   function render() {
     let k = 0;
     rows.forEach((r) => {
       const show = (eyp === 'all' || r.dataset.eyp === eyp) && (!sel.value || r.dataset.cat === sel.value);
-      r.hidden = !show;
+      const t = tlRow(r);
+      r.hidden = !show; if (t) t.hidden = !show;
       if (!show) return;
-      r.classList.toggle('alt', k % 2 === 1);
+      r.classList.toggle('alt', k % 2 === 1); t?.classList.toggle('alt', k % 2 === 1);
       r.querySelector('.n')!.textContent = String(++k).padStart(2, '0');
     });
-    // ΕΥΠ counts follow the Ιδιότητα choice
     const inCat = rows.filter((r) => !sel.value || r.dataset.cat === sel.value);
     btns.forEach((b) => (b.querySelector('b')!.textContent = String(inCat.filter((r) => b.dataset.f === 'all' || r.dataset.eyp === b.dataset.f).length)));
     empty.hidden = k > 0;
@@ -103,6 +181,106 @@ const cats = [...new Set(victims.map((v) => v.category))].sort((a, b) => (a === 
   }));
   sel.addEventListener('change', render);
   render();
+
+  // ---- Text with web addresses: the addresses are shown as plain text, never as links ----
+  const URL_RE = /((?:https?:\/\/|www\.)[^\s]+)/gi;
+  function plain(el: HTMLElement, text: string) {
+    el.replaceChildren();
+    text.split(URL_RE).forEach((part, k) => {
+      if (k % 2) { const s = document.createElement('span'); s.className = 'url'; s.textContent = part; el.append(s); }
+      else if (part) el.append(document.createTextNode(part));
+    });
+  }
+
+  // ---- Pop-up over timeline marks (hover or keyboard focus; a tap pins it on touch screens) ----
+  const tip = document.querySelector<HTMLElement>('.tip')!;
+  let pinned: HTMLElement | null = null;
+  function showTip(mark: HTMLElement) {
+    tip.querySelector('.th')!.textContent = mark.dataset.th || '';
+    plain(tip.querySelector('.tb')!, mark.dataset.tb || '');
+    const f = tip.querySelector<HTMLElement>('.tf')!; f.textContent = mark.dataset.tf || ''; f.hidden = !mark.dataset.tf;
+    tip.classList.toggle('msg', mark.classList.contains('dot'));
+    tip.hidden = false;
+    const r = mark.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, vw = document.documentElement.clientWidth;
+    let x = r.left + r.width / 2 - w / 2; x = Math.max(10, Math.min(x, vw - w - 10));
+    let y = r.top - h - 10; if (y < 10) y = r.bottom + 10;
+    tip.style.left = `${x}px`; tip.style.top = `${y}px`;
+  }
+  const hideTip = () => { if (!pinned) tip.hidden = true; };
+  document.addEventListener('pointerover', (e) => { const m = (e.target as HTMLElement).closest<HTMLElement>('[data-th]'); if (m && !pinned && e.pointerType === 'mouse') showTip(m); });
+  document.addEventListener('pointerout', (e) => { if ((e.target as HTMLElement).closest('[data-th]') && e.pointerType === 'mouse') hideTip(); });
+  document.addEventListener('focusin', (e) => { const m = (e.target as HTMLElement).closest<HTMLElement>('.dot'); if (m) showTip(m); });
+  document.addEventListener('focusout', (e) => { if ((e.target as HTMLElement).closest('.dot')) { pinned = null; hideTip(); } });
+  document.addEventListener('click', (e) => {
+    const m = (e.target as HTMLElement).closest<HTMLElement>('.dot, .bar, .sus');
+    if (m) { e.stopPropagation(); if (pinned === m) { pinned = null; tip.hidden = true; } else { pinned = m; showTip(m); } return; }
+    if (pinned && !(e.target as HTMLElement).closest('.tip')) { pinned = null; tip.hidden = true; }
+  }, true);
+  addEventListener('scroll', () => { pinned = null; tip.hidden = true; }, { passive: true, capture: true });
+
+  // ---- Details window: a click anywhere on a row (or its timeline) ----
+  const dlg = document.querySelector<HTMLDialogElement>('dialog.vd')!;
+  const body = dlg.querySelector<HTMLElement>('.vd-b')!;
+  const fmt = (d: string) => { const [y, m, dd] = d.split('-'); return `${+dd}.${+m}.${y}`; };
+  const el = (tag: string, cls = '', text = '') => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+
+  function open(i: number) {
+    const v = data[i];
+    dlg.querySelector('#vd-t')!.textContent = v.name;
+    dlg.querySelector('#vd-m')!.textContent = v.category;
+    body.replaceChildren();
+
+    const dl = el('dl', 'facts');
+    const fact = (k: string, val: string) => { dl.append(el('dt', '', k), el('dd', '', val)); };
+    fact('Περιγραφή (κατά τη στόχευση)', v.description || '–');
+    fact('Κάτοχος αριθμού', v.owner.join(' · ') || '–');
+    fact('Ιδιότητα', v.category);
+    fact('Παρακολούθηση από ΕΥΠ', v.eyp ? 'Ναι' : 'Όχι');
+    body.append(dl);
+
+    const tl = v.timeline;
+    if (tl.length) {
+      const msgs = tl.filter((e) => e.type === 'msg'), dec = tl.filter((e) => e.type === 'eyp');
+      const during = msgs.filter((e) => e.duringEyp).length;
+      const sum = el('p', 'sum');
+      const n = msgs.length, d = during;
+      const dur = n === 0 ? '' : n === 1
+        ? (d ? ', ενώ ήταν υπό παρακολούθηση της ΕΥΠ' : ', εκτός περιόδου παρακολούθησης της ΕΥΠ')
+        : `, ${d === 0 ? 'κανένα' : d === n ? 'όλα' : d === 1 ? 'το 1' : `τα ${d}`} ενώ ήταν υπό παρακολούθηση της ΕΥΠ`;
+      sum.textContent = `${n} ${n === 1 ? 'μήνυμα' : 'μηνύματα'} Predator${dur}` +
+        ` · ${dec.length} ${dec.length === 1 ? 'απόφαση' : 'αποφάσεις'} παρακολούθησης ΕΥΠ` +
+        (dec.length ? `, από ${fmt(dec[0].from!)} έως ${fmt(dec[dec.length - 1].to!)}` : '') + '.';
+      body.append(el('h3', 'lbl', 'Χρονολόγιο'), sum);
+      const src = table.querySelector(`tr.tlr[data-i="${i}"] .tl`);
+      if (src) { const big = src.cloneNode(true) as HTMLElement; big.classList.add('big'); body.append(big); }
+
+      const ol = el('ol', 'evs');
+      tl.forEach((e) => {
+        const li = el('li', e.type);
+        const when = e.type === 'eyp' ? `${fmt(e.from!)} – ${fmt(e.to!)}` : `${fmt(e.date!)}${e.time ? `, ${e.time}` : ''}`;
+        li.append(el('p', 'when', when));
+        const what = el('p', 'what', e.type === 'eyp' ? 'Παρακολούθηση ΕΥΠ' : e.type === 'sus' ? 'Αναστολή παρακολούθησης ΕΥΠ' : 'Μήνυμα Predator');
+        if (e.decision) what.append(el('span', 'dec', ` · Απόφαση ${e.decision}`));
+        if (e.type === 'msg' && e.duringEyp) what.append(el('span', 'flag', 'Ενώ ήταν υπό παρακολούθηση της ΕΥΠ'));
+        li.append(what);
+        if (e.type === 'msg') { const q = el('blockquote', 'txt'); plain(q, e.text || ''); li.append(q); }
+        ol.append(li);
+      });
+      body.append(ol);
+    }
+    dlg.append(tip); // the pop-up has to live inside the window to show above it
+    dlg.showModal();
+    body.scrollTop = 0;
+  }
+  table.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (t.closest('.dot, .bar, .sus, a')) return;
+    const r = t.closest<HTMLTableRowElement>('tr.v, tr.tlr');
+    if (r) open(+r.dataset.i!);
+  });
+  dlg.querySelector('.x')!.addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener('close', () => { pinned = null; tip.hidden = true; document.body.append(tip); });
 </script>
 <style>
   /* Same dark table as Έγγραφα (the shared rules are in global.css) */
@@ -115,6 +293,61 @@ const cats = [...new Set(victims.map((v) => v.category))].sort((a, b) => (a === 
   .ow { width: 190px; color: #c9c6bf; font-size: 14px !important }
   .ct { width: 140px; color: #c9c6bf; font-size: 14px !important }
   .e { width: 1%; text-align: center !important; white-space: nowrap }
+
+  /* Rows open the details window */
+  .vic tbody tr { cursor: pointer }
+  .docs.vic tbody tr:hover td { background: #2c2c2c }
+  .open { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer }
+  .open:hover, .open:focus-visible { text-decoration: underline; text-decoration-color: #ff6b5e; text-underline-offset: 4px }
+  .vic tr.has-tl td { padding-bottom: 10px }
+  .vic tr.tlr td { padding-top: 0; padding-bottom: 22px }
+
+  /* Timeline: one shared scale (March 2020 – October 2022) */
+  .tl { --gap: 12px; position: relative; padding: calc(9px + var(--sp) * var(--gap)) 0 calc(20px + var(--sp) * var(--gap)) }
+  .trk { position: relative; height: 10px; background: #343432 }
+  .yr { position: absolute; top: -5px; bottom: -5px; width: 1px; background: #55554f }
+  .yr b { position: absolute; top: calc(19px + var(--sp) * var(--gap)); left: 0; transform: translateX(-50%); font: 600 10px var(--sans); letter-spacing: .06em; color: #75746f; white-space: nowrap }
+  .yr.y0 { background: none } .yr.y0 b { transform: none }
+  .bar { position: absolute; top: 0; bottom: 0; background: #4f6bed; box-shadow: inset -1px 0 0 #121212 }
+  .bar:hover { background: #7c92ff }
+  .sus { position: absolute; top: -6px; bottom: -6px; width: 3px; margin-left: -1px; background: #fff }
+  .sus::before { content: ''; position: absolute; inset: 0 -5px } /* a wider area to hover */
+  .dot { position: absolute; top: calc(50% + var(--ln) * var(--gap)); z-index: 1; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; padding: 0; border: 2px solid #121212; border-radius: 50%; background: #ff4a3d; cursor: pointer }
+  .dot::before { content: ''; position: absolute; inset: -6px; border-radius: 50% } /* a bigger target for fingers */
+  .dot:hover, .dot:focus-visible { z-index: 2; transform: scale(1.35); outline: none; box-shadow: 0 0 0 2px #fff }
+  .tl.big { margin: 4px 0 30px; padding-top: 12px }
+  .tl.big { --gap: 15px }
+  .tl.big .trk { height: 16px }
+  .tl.big .dot { width: 17px; height: 17px; margin: -8.5px 0 0 -8.5px }
+
+  .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin: -4px 0 20px; font: 400 13.5px var(--sans); color: #9b9b97 }
+  .legend span { display: inline-flex; align-items: center; gap: 8px }
+  .legend em { font-style: normal; color: #75746f }
+  .lg-bar { width: 26px; height: 8px; background: #4f6bed }
+  .lg-sus { width: 3px; height: 16px; background: #fff }
+  .lg-dot { width: 12px; height: 12px; border-radius: 50%; background: #ff4a3d }
+
+  /* Pop-up over a timeline mark */
+  .tip { position: fixed; z-index: 100; max-width: 340px; padding: 12px 14px; background: #f4f2ee; color: #131313; box-shadow: 0 8px 30px rgba(0,0,0,.5); font: 400 14px/1.45 var(--sans); pointer-events: none }
+  .tip[hidden] { display: none }
+  .tip p { margin: 0 }
+  .tip .th { font: 600 11px var(--sans); text-transform: uppercase; letter-spacing: .08em; font-feature-settings: 'case'; color: #b0241a }
+  .tip .tb { margin-top: 4px; overflow-wrap: anywhere }
+  .tip.msg .tb { margin-top: 8px; font-size: 14.5px }
+  .tip .tf { margin-top: 8px; padding-top: 7px; border-top: 1px solid #d6d3cc; font-size: 12.5px; color: #22369a; font-weight: 600 }
+  .tip .tf[hidden] { display: none }
+
+  /* Details window */
+  .vd { width: min(860px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 0; background: #121212; color: #ece9e2; font-family: var(--sans) }
+  .vd[open] { display: flex; flex-direction: column }
+  .vd::backdrop { background: rgba(0,0,0,.8) }
+  .vd header { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding: 20px 24px 18px 28px; border-left: 4px solid var(--red); background: #1c1c1c }
+  .vd header .lbl { margin: 0 0 4px }
+  .vd h2 { margin: 0; font: 700 26px/1.2 var(--sans); color: #fff }
+  .vd .x { flex: none; width: 40px; height: 40px; border: 1px solid #55554f; background: none; color: #fff; font-size: 16px; cursor: pointer }
+  .vd .x:hover { border-color: #fff }
+  .vd-b { overflow: auto; padding: 22px 28px 30px }
+
   .y { display: inline-block; padding: 3px 9px; background: var(--red); color: #fff; font-size: 13px; font-weight: 700 }
   .no { color: #75746f; font-size: 13px }
 
@@ -153,6 +386,15 @@ const cats = [...new Set(victims.map((v) => v.category))].sort((a, b) => (a === 
 
   @media (max-width: 760px) {
     .filter span { flex-basis: 100% }
+    .legend em { flex-basis: 100% }
+    .vic tr.has-tl { padding-bottom: 8px }
+    .vic tr.tlr { padding-top: 0 !important; padding-left: 16px !important }
+    .vic tr.tlr td.n0 { display: none }
+    .vic tr.tlr td { display: block; padding: 0 0 6px !important }
+    .vd { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0 }
+    .vd-b { padding: 18px 18px 28px }
+    .vd h2 { font-size: 22px }
+    .tip { max-width: calc(100vw - 20px) }
     .docs.vic tbody tr { background: #121212 } .docs.vic tbody tr.alt { background: #232323 }
     .docs.vic tbody tr td, .docs.vic tbody tr.alt td { background: none }
     .vic td.nm { display: block; width: auto; margin: 0 80px 6px 0 }
@@ -163,4 +405,29 @@ const cats = [...new Set(victims.map((v) => v.category))].sort((a, b) => (a === 
     .vic td.e span::before { content: 'ΕΥΠ:\00a0' }
     .vic td.ow.none { display: none }
   }
+</style>
+<style is:global>
+/* Θύματα: what the script builds inside the details window and the pop-up (it has no Astro scope) */
+.vd .facts { display: grid; grid-template-columns: 190px 1fr; gap: 10px 20px; margin: 0 0 28px; font-size: 15px }
+.vd .facts dt { color: #9b9b97; font-size: 13.5px; padding-top: 1px }
+.vd .facts dd { margin: 0 }
+.vd h3.lbl { margin: 0 0 6px; padding-top: 22px; border-top: 1px solid #2a2a2a; font: 600 11px var(--sans); text-transform: uppercase; letter-spacing: .09em; font-feature-settings: 'case'; color: #ff6b5e }
+.vd .sum { margin: 0 0 14px; color: #c9c6bf; font-size: 14.5px }
+.vd .evs { list-style: none; margin: 0; padding: 0 }
+.vd .evs li { display: grid; grid-template-columns: 170px 1fr; gap: 2px 20px; padding: 12px 0; border-top: 1px solid #232323 }
+.vd .evs .when { margin: 0; color: #9b9b97; font-size: 13.5px; font-variant-numeric: tabular-nums }
+.vd .evs .what { margin: 0; font-weight: 600; font-size: 14.5px }
+.vd .evs .eyp .what { color: #8da0ff }
+.vd .evs .sus .what { color: #fff }
+.vd .evs .msg .what { color: #ff6b5e }
+.vd .evs .dec { font-weight: 400; color: #9b9b97 }
+.vd .evs .flag { display: inline-block; margin-left: 10px; padding: 2px 7px; background: #22369a; color: #fff; font-size: 11.5px; font-weight: 600; vertical-align: 1px }
+.vd .evs .txt { grid-column: 2; margin: 6px 0 2px; padding: 10px 14px; border-left: 2px solid #ff4a3d; background: #1c1c1c; font-size: 14.5px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere }
+.vd .evs .txt .url { color: #9b9b97 }
+.tip .url, .vd .url { color: #6a6a67; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .88em; overflow-wrap: anywhere }
+.vd .evs .txt .url { color: #9b9b97 }
+@media (max-width: 760px) {
+  .vd .facts { grid-template-columns: 1fr; gap: 2px } .vd .facts dd { margin-bottom: 10px }
+  .vd .evs li { grid-template-columns: 1fr } .vd .evs .txt { grid-column: 1 }
+}
 </style>

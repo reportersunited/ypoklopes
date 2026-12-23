@@ -1,0 +1,156 @@
+---
+// «LIVE από το δικαστήριο»: a red bar at the very top of every page, shown while public/live.json has
+// "active": true. A click opens the feed: newest entry first, each with its time and text.
+// The open page re-reads /live.json every minute, so a new entry shows up without a reload
+// (about a minute after the file is uploaded to GitHub and the site rebuilds).
+//
+// public/live.json:
+//   { "active": true, "title": "Δικάσιμος Βʹ #3 · Τετάρτη 23 Δεκεμβρίου 2026",
+//     "entries": [ { "time": "09:42", "text": "Κείμενο…\n\nΔεύτερη παράγραφος. **Έντονα** με δύο αστερίσκους." } ] }
+// Entries can be in any order: they are shown newest first, by time.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+type Entry = { time: string; date?: string; text: string };
+type Live = { active: boolean; title?: string; entries: Entry[] };
+let live: Live = { active: false, entries: [] };
+try { live = JSON.parse(readFileSync(join(process.cwd(), 'public/live.json'), 'utf8')); } catch {}
+
+const preview = import.meta.env.PUBLIC_PREVIEW === '1';
+// In the Claude preview only, an example feed when nothing is live, so the design can be seen
+if (preview && !live.active) live = {
+  active: true, title: 'Δείγμα · Δικάσιμος Βʹ #3 · Τετάρτη 23 Δεκεμβρίου 2026',
+  entries: [
+    { time: '09:12', text: 'Ξεκίνησε η τρίτη δικάσιμος στο Εφετείο, στο κτίριο 13, αίθουσα 3. Παρόντες οι συνήγοροι όλων των κατηγορουμένων.' },
+    { time: '09:40', text: 'Στο εδώλιο του μάρτυρα ο πρώην γενικός γραμματέας του Πρωθυπουργού.\n\nΗ υπεράσπιση ζητά να κατατεθούν **νέα έγγραφα** για τις άδειες εξαγωγής του Predator.' },
+    { time: '10:05', text: 'Σύντομη διακοπή 15 λεπτών.' },
+  ],
+};
+const json = JSON.stringify(live).replace(/</g, '\\u003c');
+---
+<div class="live" data-live hidden={!live.active || undefined} data-poll={!preview ? '/live.json' : undefined}>
+  <button type="button" class="live-bar" aria-haspopup="dialog">
+    <span class="lv-dot" aria-hidden="true"></span>
+    <b>LIVE από το δικαστήριο</b>
+    <span class="lv-meta"></span>
+    <span class="lv-go" aria-hidden="true">›</span>
+  </button>
+  <dialog class="live-feed" aria-labelledby="lf-t">
+    <header>
+      <div>
+        <p class="lf-k"><span class="lv-dot" aria-hidden="true"></span>LIVE από το δικαστήριο</p>
+        <h2 id="lf-t"></h2>
+      </div>
+      <button type="button" class="lf-x" aria-label="Κλείσιμο">✕</button>
+    </header>
+    <ol class="lf-list" aria-live="polite"></ol>
+    <p class="lf-empty" hidden>Η ενημέρωση από την αίθουσα ξεκινά σύντομα.</p>
+  </dialog>
+  <script type="application/json" class="lf-data" set:html={json} />
+</div>
+
+<script>
+  type Entry = { time: string; date?: string; text: string };
+  type Live = { active: boolean; title?: string; entries: Entry[] };
+  const box = document.querySelector<HTMLElement>('[data-live]');
+  if (box) {
+    const bar = box.querySelector<HTMLButtonElement>('.live-bar')!;
+    const dlg = box.querySelector<HTMLDialogElement>('.live-feed')!;
+    const list = box.querySelector<HTMLOListElement>('.lf-list')!;
+    const meta = box.querySelector<HTMLElement>('.lv-meta')!;
+    let live: Live = JSON.parse(box.querySelector('.lf-data')!.textContent!);
+    let seen = '';
+
+    // Text: paragraphs split by an empty line, **bold**; everything else as plain text
+    function para(text: string) {
+      const p = document.createElement('p');
+      text.split(/(\*\*[^*]+\*\*)/).forEach((part) => {
+        if (/^\*\*[^*]+\*\*$/.test(part)) { const b = document.createElement('strong'); b.textContent = part.slice(2, -2); p.append(b); }
+        else if (part) p.append(document.createTextNode(part));
+      });
+      return p;
+    }
+    const key = (e: Entry) => `${e.date ?? ''} ${e.time.padStart(5, '0')}`;
+    function render() {
+      box!.hidden = !live.active;
+      const items = [...(live.entries || [])].sort((a, b) => key(b).localeCompare(key(a)));
+      dlg.querySelector('#lf-t')!.textContent = live.title || '';
+      meta.textContent = [live.title, items[0] ? `Τελευταία ενημέρωση ${items[0].time}` : ''].filter(Boolean).join(' · ');
+      list.replaceChildren(...items.map((e, i) => {
+        const li = document.createElement('li');
+        if (i === 0) li.className = 'new';
+        const t = document.createElement('time'); t.textContent = e.time; li.append(t);
+        const body = document.createElement('div');
+        e.text.split(/\n\s*\n/).forEach((x) => body.append(para(x.trim())));
+        li.append(body);
+        return li;
+      }));
+      box!.querySelector<HTMLElement>('.lf-empty')!.hidden = items.length > 0;
+      // A new entry while the feed is closed: the bar flashes once
+      const top = items[0] ? key(items[0]) + items[0].text : '';
+      if (seen && top !== seen && !dlg.open) { bar.classList.remove('ping'); void bar.offsetWidth; bar.classList.add('ping'); }
+      seen = top;
+    }
+    render();
+    bar.addEventListener('click', () => { dlg.showModal(); list.scrollTop = 0; });
+    box.querySelector('.lf-x')!.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+
+    // Re-read the feed every minute while the page is visible
+    const src = box.dataset.poll;
+    if (src) {
+      const poll = async () => {
+        if (document.hidden) return;
+        try {
+          const r = await fetch(`${src}?t=${Date.now()}`, { cache: 'no-store' });
+          if (r.ok) { live = await r.json(); render(); }
+        } catch {}
+      };
+      setInterval(poll, 60_000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+      poll();
+    }
+  }
+</script>
+
+<style>
+  .live[hidden] { display: none }
+  .live-bar { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 38px; padding: 7px max(3vw, 20px); border: 0; background: #c9382b; color: #fff; font: 400 14px/1.3 var(--sans); text-align: left; cursor: pointer }
+  .live-bar:hover { background: #d94436 }
+  .live-bar b { flex: none; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; font-size: 12.5px; font-feature-settings: 'case' }
+  .lv-meta { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #ffe1dd }
+  .lv-meta:not(:empty)::before { content: '· '; }
+  .lv-go { flex: none; font-size: 20px; line-height: 1 }
+  .lv-dot { flex: none; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #fff; animation: lv 1.4s ease-in-out infinite }
+  @keyframes lv { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(255,255,255,.7) } 50% { opacity: .55; box-shadow: 0 0 0 6px rgba(255,255,255,0) } }
+  .live-bar.ping { animation: ping 1.2s ease-out 2 }
+  @keyframes ping { 0%, 100% { background: #c9382b } 40% { background: #ff6b5e } }
+  @media (prefers-reduced-motion: reduce) { .lv-dot, .live-bar.ping { animation: none } }
+
+  /* The feed: a panel from the right on computers, the whole screen on phones */
+  .live-feed { position: fixed; inset: 0 0 0 auto; width: min(480px, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; border-left: 4px solid #c9382b; background: #121212; color: #ece9e2; font-family: var(--sans) }
+  .live-feed[open] { display: flex; flex-direction: column; animation: slide .25s ease-out }
+  @keyframes slide { from { transform: translateX(40px); opacity: 0 } }
+  .live-feed::backdrop { background: rgba(0,0,0,.7) }
+  .live-feed header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 22px 22px 18px 24px; border-bottom: 1px solid #2a2a2a; background: #1c1c1c }
+  .lf-k { display: flex; align-items: center; gap: 9px; margin: 0 0 6px; font: 700 11.5px var(--sans); letter-spacing: .08em; text-transform: uppercase; font-feature-settings: 'case'; color: #ff6b5e }
+  .lf-k .lv-dot { background: #ff4a3d }
+  .live-feed h2 { margin: 0; font: 700 19px/1.3 var(--sans); color: #fff }
+  .lf-x { flex: none; width: 40px; height: 40px; border: 1px solid #55554f; background: none; color: #fff; font-size: 16px; cursor: pointer }
+  .lf-x:hover { border-color: #fff }
+  .lf-list { flex: 1; overflow: auto; margin: 0; padding: 6px 24px 40px; list-style: none }
+  .lf-list :global(li) { position: relative; display: grid; grid-template-columns: 56px 1fr; gap: 14px; padding: 18px 0; border-bottom: 1px solid #232323 }
+  .lf-list :global(time) { padding-top: 2px; font: 700 14px var(--sans); font-variant-numeric: tabular-nums; color: #ff6b5e }
+  .lf-list :global(li.new time)::after { content: 'Νέο'; display: block; width: max-content; margin-top: 6px; padding: 2px 6px; background: #c9382b; color: #fff; font-size: 10px; letter-spacing: .06em; text-transform: uppercase }
+  .lf-list :global(p) { margin: 0 0 10px; font: 400 16px/1.55 var(--serif); color: #ece9e2 }
+  .lf-list :global(p:last-child) { margin-bottom: 0 }
+  .lf-list :global(strong) { color: #fff }
+  .lf-empty { margin: 0; padding: 24px; color: #9b9b97 }
+  @media (max-width: 760px) {
+    .live-bar { padding-block: 8px; font-size: 13px }
+    .lv-meta { display: none }
+    .live-bar b { flex: 1 }
+    .live-feed { width: 100vw; border-left: 0; border-top: 4px solid #c9382b }
+    .lf-list { padding-inline: 18px }
+  }
+</style>
