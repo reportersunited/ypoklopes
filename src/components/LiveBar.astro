@@ -3,6 +3,7 @@
 // "active": true. A click opens the feed: newest entry first, each with its time and text.
 // The open page re-reads /live.json every minute, so a new entry shows up without a reload
 // (about a minute after the file is uploaded to GitHub and the site rebuilds).
+// While live, the feed opens by itself on the first page of a visit (see the script below).
 //
 // public/live.json:
 //   { "active": true, "title": "Δικάσιμος Βʹ #3 · Τετάρτη 23 Δεκεμβρίου 2026",
@@ -10,11 +11,13 @@
 // Entries can be in any order: they are shown newest first, by time.
 // Photos: upload them to public/live/ and list them in the entry, with or without a caption:
 //   "images": ["/live/photo1.jpg", { "src": "/live/photo2.jpg", "caption": "Λεζάντα" }]
+// A post from X (Twitter) or Instagram, shown as the embedded post under the text:
+//   "embed": "https://x.com/user/status/1234567890"      (several: "embeds": ["…", "…"])
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 type Img = string | { src: string; caption?: string };
-type Entry = { time: string; date?: string; text: string; images?: Img[] };
+type Entry = { time: string; date?: string; text: string; images?: Img[]; embed?: string; embeds?: string[] };
 type Live = { active: boolean; title?: string; entries: Entry[] };
 let live: Live = { active: false, entries: [] };
 try { live = JSON.parse(readFileSync(join(process.cwd(), 'public/live.json'), 'utf8')); } catch {}
@@ -54,7 +57,7 @@ const json = JSON.stringify(live).replace(/</g, '\\u003c');
 
 <script>
   type Img = string | { src: string; caption?: string };
-  type Entry = { time: string; date?: string; text: string; images?: Img[] };
+  type Entry = { time: string; date?: string; text: string; images?: Img[]; embed?: string; embeds?: string[] };
   type Live = { active: boolean; title?: string; entries: Entry[] };
   const box = document.querySelector<HTMLElement>('[data-live]');
   if (box) {
@@ -75,8 +78,12 @@ const json = JSON.stringify(live).replace(/</g, '\\u003c');
       return p;
     }
     const key = (e: Entry) => `${e.date ?? ''} ${e.time.padStart(5, '0')}`;
+    let drawn = '';
     function render() {
       box!.hidden = !live.active;
+      const now = JSON.stringify(live);
+      if (now === drawn) return;
+      drawn = now;
       const items = [...(live.entries || [])].sort((a, b) => key(b).localeCompare(key(a)));
       dlg.querySelector('#lf-t')!.textContent = live.title || '';
       meta.textContent = [live.title, items[0] ? `Τελευταία ενημέρωση ${items[0].time}` : ''].filter(Boolean).join(' · ');
@@ -101,6 +108,24 @@ const json = JSON.stringify(live).replace(/</g, '\\u003c');
           });
           body.append(g);
         }
+        // Posts from X or Instagram: a plain link until their own script turns it into the post
+        [e.embed, ...(e.embeds || [])].filter(Boolean).forEach((u) => {
+          const url = String(u).trim();
+          let q: HTMLElement | null = null;
+          if (/^https?:\/\/(www\.|mobile\.)?(twitter|x)\.com\/\w+\/status(es)?\/\d+/i.test(url)) {
+            q = document.createElement('blockquote'); q.className = 'twitter-tweet';
+            q.dataset.dnt = 'true'; q.dataset.theme = 'dark'; q.lang = 'el';
+          } else if (/^https?:\/\/(www\.)?instagram\.com\/([\w.]+\/)?(p|reel|tv)\/[\w-]+/i.test(url)) {
+            q = document.createElement('blockquote'); q.className = 'instagram-media';
+            q.dataset.instgrmPermalink = url; q.dataset.instgrmVersion = '14';
+          }
+          if (!q) return;
+          const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener';
+          a.textContent = q.className === 'twitter-tweet' ? 'Ανάρτηση στο X ↗' : 'Ανάρτηση στο Instagram ↗';
+          q.append(a);
+          const f = document.createElement('div'); f.className = 'lf-embed'; f.append(q);
+          body.append(f);
+        });
         li.append(body);
         return li;
       }));
@@ -109,9 +134,25 @@ const json = JSON.stringify(live).replace(/</g, '\\u003c');
       const top = items[0] ? key(items[0]) + items[0].text : '';
       if (seen && top !== seen && !dlg.open) { bar.classList.remove('ping'); void bar.offsetWidth; bar.classList.add('ping'); }
       seen = top;
+      if (dlg.open) embeds();
+    }
+    // X and Instagram scripts: loaded only when the feed is open and has such a post
+    const add = (src: string) => { if (!document.querySelector(`script[src="${src}"]`)) { const sc = document.createElement('script'); sc.src = src; sc.async = true; document.body.append(sc); } };
+    function embeds() {
+      const w = window as any;
+      if (list.querySelector('blockquote.twitter-tweet')) { if (w.twttr?.widgets) w.twttr.widgets.load(list); else add('https://platform.twitter.com/widgets.js'); }
+      if (list.querySelector('blockquote.instagram-media')) { if (w.instgrm?.Embeds) w.instgrm.Embeds.process(); else add('https://www.instagram.com/embed.js'); }
     }
     render();
-    bar.addEventListener('click', () => { dlg.showModal(); list.scrollTop = 0; });
+    const openFeed = () => { dlg.showModal(); list.scrollTop = 0; embeds(); };
+    bar.addEventListener('click', openFeed);
+    // The feed opens by itself on the first page a visitor lands on while a hearing is live.
+    // On the other pages of the same visit (same browser tab) it stays closed until they click the bar.
+    // A new hearing (a new title) counts as new, so it opens once again.
+    try {
+      const k = 'ypoklopes-live-opened', id = live.title || 'live';
+      if (live.active && sessionStorage.getItem(k) !== id) { sessionStorage.setItem(k, id); openFeed(); }
+    } catch {}
     box.querySelector('.lf-x')!.addEventListener('click', () => dlg.close());
     dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 
@@ -170,6 +211,10 @@ const json = JSON.stringify(live).replace(/</g, '\\u003c');
   .lf-list :global(figure a) { display: block; background: #232323 }
   .lf-list :global(figure img) { display: block; width: 100%; height: auto; max-height: 420px; object-fit: cover }
   .lf-list :global(.lf-imgs.many figure img) { aspect-ratio: 4 / 3; height: 100% }
+  .lf-list :global(.lf-embed) { margin-top: 12px; max-width: 100% }
+  .lf-list :global(.lf-embed blockquote) { margin: 0; padding: 12px 14px; border-left: 2px solid #55554f; background: #1c1c1c; font: 400 14px var(--sans) }
+  .lf-list :global(.lf-embed a) { color: #ece9e2 }
+  .lf-list :global(.lf-embed iframe) { max-width: 100% !important }
   .lf-list :global(figcaption) { margin-top: 5px; font: 400 12.5px/1.4 var(--sans); color: #9b9b97 }
   .lf-empty { margin: 0; padding: 24px; color: #9b9b97 }
   @media (max-width: 760px) {
