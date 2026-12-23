@@ -3,7 +3,6 @@
 // "active": true. A click opens the feed: newest entry first, each with its time and text.
 // The open page re-reads /live.json every minute, so a new entry shows up without a reload
 // (about a minute after the file is uploaded to GitHub and the site rebuilds).
-// While live, the feed opens by itself on the first page of a visit (see the script below).
 //
 // public/live.json:
 //   { "active": true, "title": "Δικάσιμος Βʹ #3 · Τετάρτη 23 Δεκεμβρίου 2026",
@@ -156,13 +155,6 @@ const json = JSON.stringify(live).replace(/</g, '\\u003c');
     render();
     const openFeed = () => { dlg.showModal(); list.scrollTop = 0; embeds(); };
     bar.addEventListener('click', openFeed);
-    // The feed opens by itself on the first page a visitor lands on while a hearing is live.
-    // On the other pages of the same visit (same browser tab) it stays closed until they click the bar.
-    // A new hearing (a new title) counts as new, so it opens once again.
-    try {
-      const k = 'ypoklopes-live-opened', id = live.title || 'live';
-      if (live.active && sessionStorage.getItem(k) !== id) { sessionStorage.setItem(k, id); openFeed(); }
-    } catch {}
     box.querySelector('.lf-x')!.addEventListener('click', () => dlg.close());
     dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 
