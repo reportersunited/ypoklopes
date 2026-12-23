@@ -7,7 +7,7 @@
 //
 // public/live.json:
 //   { "active": true, "title": "Δικάσιμος Βʹ #3 · Τετάρτη 23 Δεκεμβρίου 2026",
-//     "entries": [ { "time": "09:42", "text": "Κείμενο…\n\nΔεύτερη παράγραφος. **Έντονα** με δύο αστερίσκους." } ] }
+//     "entries": [ { "time": "09:42", "text": "Κείμενο…\n\nΔεύτερη παράγραφος. **Έντονα** με δύο αστερίσκους, [σύνδεσμος](https://…)." } ] }
 // Entries can be in any order: they are shown newest first, by time.
 // Photos: upload them to public/live/ and list them in the entry, with or without a caption:
 //   "images": ["/live/photo1.jpg", { "src": "/live/photo2.jpg", "caption": "Λεζάντα" }]
@@ -68,15 +68,25 @@ const json = JSON.stringify(live).replace(/</g, '\\u003c');
     let live: Live = JSON.parse(box.querySelector('.lf-data')!.textContent!);
     let seen = '';
 
-    // Text: paragraphs split by an empty line, **bold**; everything else as plain text
-    function para(text: string) {
-      const p = document.createElement('p');
+    // Text: paragraphs split by an empty line, **bold** and [links](https://…); everything else as plain text
+    function inline(p: HTMLElement, text: string) {
       text.split(/(\*\*[^*]+\*\*)/).forEach((part) => {
-        if (/^\*\*[^*]+\*\*$/.test(part)) { const b = document.createElement('strong'); b.textContent = part.slice(2, -2); p.append(b); }
-        else if (part) p.append(document.createTextNode(part));
+        if (/^\*\*[^*]+\*\*$/.test(part)) { const b = document.createElement('strong'); inline(b, part.slice(2, -2)); p.append(b); }
+        else if (part) links(p, part);
       });
-      return p;
     }
+    function links(p: HTMLElement, text: string) {
+      const re = /\[([^\]]+)\]\(\s*((?:https?:\/\/|\/)[^\s)]+)\s*\)/g;
+      let last = 0, m: RegExpExecArray | null;
+      while ((m = re.exec(text))) {
+        if (m.index > last) p.append(document.createTextNode(text.slice(last, m.index)));
+        const a = document.createElement('a'); a.textContent = m[1]; a.href = m[2];
+        a.target = '_blank'; a.rel = 'noopener'; // links always open in a new tab, so the feed stays open
+        p.append(a); last = re.lastIndex;
+      }
+      if (last < text.length) p.append(document.createTextNode(text.slice(last)));
+    }
+    function para(text: string) { const p = document.createElement('p'); inline(p, text); return p; }
     const key = (e: Entry) => `${e.date ?? ''} ${e.time.padStart(5, '0')}`;
     let drawn = '';
     function render() {
@@ -205,6 +215,8 @@ const json = JSON.stringify(live).replace(/</g, '\\u003c');
   .lf-list :global(p) { margin: 0 0 10px; font: 400 16px/1.55 var(--serif); color: #ece9e2 }
   .lf-list :global(p:last-child) { margin-bottom: 0 }
   .lf-list :global(strong) { color: #fff }
+  .lf-list :global(p a) { color: #fff; text-decoration: underline; text-decoration-color: #ff6b5e; text-underline-offset: 3px }
+  .lf-list :global(p a:hover) { color: #ff6b5e }
   .lf-list :global(.lf-imgs) { display: grid; gap: 8px; margin-top: 12px }
   .lf-list :global(.lf-imgs.many) { grid-template-columns: 1fr 1fr }
   .lf-list :global(figure) { margin: 0 }
