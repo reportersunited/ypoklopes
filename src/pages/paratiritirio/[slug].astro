@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Cover from '../../components/Cover.astro';
+import LiveArchive from '../../components/LiveArchive.astro';
 import { getCollection, render } from 'astro:content';
 import { hearings, hearingUrl, dateLong, dateDay, iso, peopleIn, allPeople, isShown } from '../../lib/data';
 
@@ -33,6 +34,7 @@ const d = h.data;
     {d.preliminary && <p class="lbl prompt pre-l">Ενημέρωση από την αίθουσα</p>}
     <div class="prose"><Content /></div>
     {d.preliminary && <p class="later">Η πλήρης ανάλυση της δικασίμου θα δημοσιευθεί αργότερα σήμερα.</p>}
+    {d.live && <LiveArchive file={d.live} />}
 
     {d.next && (
       <aside class="nexth" aria-labelledby="nexth-l">

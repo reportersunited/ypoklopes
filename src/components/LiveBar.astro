@@ -22,15 +22,6 @@ let live: Live = { active: false, entries: [] };
 try { live = JSON.parse(readFileSync(join(process.cwd(), 'public/live.json'), 'utf8')); } catch {}
 
 const preview = import.meta.env.PUBLIC_PREVIEW === '1';
-// In the Claude preview only, an example feed when nothing is live, so the design can be seen
-if (preview && !live.active) live = {
-  active: true, title: 'Δείγμα · Δικάσιμος Βʹ #3 · Τετάρτη 23 Δεκεμβρίου 2026',
-  entries: [
-    { time: '09:12', text: 'Ξεκίνησε η τρίτη δικάσιμος στο Εφετείο, στο κτίριο 13, αίθουσα 3. Παρόντες οι συνήγοροι όλων των κατηγορουμένων.' },
-    { time: '09:40', text: 'Στο εδώλιο του μάρτυρα ο πρώην γενικός γραμματέας του Πρωθυπουργού.\n\nΗ υπεράσπιση ζητά να κατατεθούν **νέα έγγραφα** για τις άδειες εξαγωγής του Predator.' },
-    { time: '10:05', text: 'Σύντομη διακοπή 15 λεπτών.' },
-  ],
-};
 const json = JSON.stringify(live).replace(/</g, '\\u003c');
 ---
 <div class="live" data-live hidden={!live.active || undefined} data-poll={!preview ? '/live.json' : undefined}>

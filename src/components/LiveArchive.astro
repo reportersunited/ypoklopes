@@ -1,0 +1,100 @@
+---
+// The live feed of a hearing day, kept on the hearing's page as a block that opens and closes
+// (closed at first). Entries are in time order, oldest first. The file is src/data/live/<file>.json,
+// a copy of public/live.json from that day: { "title": "…", "entries": [ { "time", "text", "images"?, "embed"? } ] }
+type Img = string | { src: string; caption?: string };
+type Entry = { time: string; text: string; images?: Img[]; embed?: string; embeds?: string[] };
+type Feed = { title?: string; entries: Entry[] };
+
+const files = import.meta.glob<Feed>('../data/live/*.json', { eager: true, import: 'default' });
+const { file } = Astro.props as { file: string };
+const feed = files[`../data/live/${file}.json`];
+const key = (e: Entry) => e.time.padStart(5, '0');
+const entries = feed ? [...feed.entries].sort((a, b) => key(a).localeCompare(key(b))) : [];
+
+// Text: paragraphs split by an empty line, **bold** and [links](https://…); the rest is escaped
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+function inline(s: string) {
+  return esc(s)
+    .replace(/\[([^\]]+)\]\(\s*((?:https?:\/\/|\/)[^\s)]+)\s*\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+}
+const paras = (t: string) => (t || '').split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean).map((x) => `<p>${inline(x)}</p>`).join('');
+const imgs = (e: Entry) => (e.images || []).map((m) => (typeof m === 'string' ? { src: m, caption: '' } : { caption: '', ...m })).filter((m) => m.src);
+function embed(u: string) {
+  const url = u.trim();
+  if (/^https?:\/\/(www\.|mobile\.)?(twitter|x)\.com\/\w+\/status(es)?\/\d+/i.test(url))
+    return `<blockquote class="twitter-tweet" data-dnt="true" data-theme="dark" lang="el"><a href="${esc(url)}">Ανάρτηση στο X ↗</a></blockquote>`;
+  if (/^https?:\/\/(www\.)?instagram\.com\/([\w.]+\/)?(p|reel|tv)\/[\w-]+/i.test(url))
+    return `<blockquote class="instagram-media" data-instgrm-permalink="${esc(url)}" data-instgrm-version="14"><a href="${esc(url)}">Ανάρτηση στο Instagram ↗</a></blockquote>`;
+  return '';
+}
+const span = entries.length ? `${entries[0].time} – ${entries[entries.length - 1].time}` : '';
+---
+{entries.length > 0 && (
+  <details class="la">
+    <summary>
+      <span class="la-k"><span class="la-dot" aria-hidden="true"></span>Live από την αίθουσα</span>
+      <span class="la-t">{feed.title}</span>
+      <span class="la-m">{entries.length} ενημερώσεις · {span}</span>
+    </summary>
+    <ol class="la-list">
+      {entries.map((e) => (
+        <li>
+          <time>{e.time}</time>
+          <div>
+            <Fragment set:html={paras(e.text)} />
+            {imgs(e).length > 0 && (
+              <div class:list={['la-imgs', { many: imgs(e).length > 1 }]}>
+                {imgs(e).map((m) => (
+                  <figure>
+                    <a href={m.src} target="_blank" rel="noopener"><img src={m.src} alt={m.caption} loading="lazy" decoding="async" /></a>
+                    {m.caption && <figcaption>{m.caption}</figcaption>}
+                  </figure>
+                ))}
+              </div>
+            )}
+            {[e.embed, ...(e.embeds || [])].filter(Boolean).map((u) => <div class="la-embed" set:html={embed(u!)} />)}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </details>
+)}
+
+<style>
+  .la { max-width: var(--read); margin: 48px auto 0; border-left: 4px solid #c9382b; background: #1c1c1c; font-family: var(--sans) }
+  .la summary { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 18px 22px; cursor: pointer; list-style: none }
+  .la summary::-webkit-details-marker { display: none }
+  .la summary::after { content: '+'; grid-column: 2; grid-row: 1 / span 3; align-self: center; font-size: 24px; line-height: 1; color: #ff6b5e }
+  .la[open] summary::after { content: '−' }
+  .la summary:hover .la-t { text-decoration: underline; text-decoration-color: #ff6b5e; text-underline-offset: 4px }
+  .la-k { display: flex; align-items: center; gap: 8px; font: 700 11.5px var(--sans); letter-spacing: .08em; text-transform: uppercase; font-feature-settings: 'case'; color: #ff6b5e }
+  .la-dot { width: 8px; height: 8px; border-radius: 50%; background: #ff4a3d }
+  .la-t { font: 700 18px/1.3 var(--sans); color: #fff }
+  .la-m { font-size: 13.5px; color: #9b9b97 }
+  .la-list { margin: 0; padding: 0 22px 18px; list-style: none; border-top: 1px solid #2a2a2a }
+  .la-list li { display: grid; grid-template-columns: 56px 1fr; gap: 14px; padding: 18px 0; border-bottom: 1px solid #262626 }
+  .la-list li:last-child { border-bottom: 0 }
+  .la-list time { padding-top: 3px; font: 700 14px var(--sans); font-variant-numeric: tabular-nums; color: #ff6b5e }
+  .la-list :global(p) { margin: 0 0 10px; font: 400 16.5px/1.6 var(--serif); color: #ece9e2 }
+  .la-list :global(p:last-child) { margin-bottom: 0 }
+  .la-list :global(strong) { color: #fff }
+  .la-list :global(p a) { color: #fff; text-decoration: underline; text-decoration-color: #ff6b5e; text-underline-offset: 3px }
+  .la-list :global(p a:hover) { color: #ff6b5e }
+  .la-imgs { display: grid; gap: 8px; margin-top: 12px }
+  .la-imgs.many { grid-template-columns: 1fr 1fr }
+  .la-imgs figure { margin: 0 }
+  .la-imgs a { display: block; background: #232323 }
+  .la-imgs img { display: block; width: 100%; height: auto; max-height: 460px; object-fit: contain }
+  .la-imgs.many img { aspect-ratio: 4 / 3; height: 100%; object-fit: cover }
+  .la-imgs figcaption { margin-top: 5px; font-size: 12.5px; color: #9b9b97 }
+  .la-embed { margin-top: 12px }
+  .la-embed :global(blockquote) { margin: 0; padding: 12px 14px; border-left: 2px solid #55554f; background: #232323; font-size: 14px }
+  .la-embed :global(a) { color: #ece9e2 }
+  @media (max-width: 760px) {
+    .la summary { padding: 16px }
+    .la-list { padding: 0 16px 14px }
+    .la-list li { grid-template-columns: 1fr; gap: 6px }
+  }
+</style>

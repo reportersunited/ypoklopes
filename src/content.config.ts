@@ -18,6 +18,8 @@ const hearings = defineCollection({
     seoDescription: z.string().optional().default(''),
     documents: z.array(z.string()).default([]),
     wpSlug: z.string().optional().default(''),
+    // The live feed of that day, kept under the text as an expandable block: a file name in src/data/live/ without .json
+    live: z.string().optional(),
     // The next hearing, shown as its own block under the text
     next: z.object({
       date: z.coerce.date(),
